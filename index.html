@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedQueue — Antrian Klinik Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-50: #E6F1FB;
+    --blue-100: #B5D4F4;
+    --blue-500: #2563EB;
+    --blue-600: #185FA5;
+    --blue-700: #0C447C;
+    --blue-900: #042C53;
+    --teal-400: #1D9E75;
+    --teal-500: #0F6E56;
+    --white: #ffffff;
+    --gray-50: #F8FAFC;
+    --gray-100: #F1F5F9;
+    --gray-200: #E2E8F0;
+    --gray-400: #94A3B8;
+    --gray-600: #475569;
+    --gray-900: #0F172A;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 32px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--white);
+    color: var(--gray-900);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 20px; font-weight: 800; color: var(--blue-600);
+    text-decoration: none;
+  }
+
+  .nav-logo-icon {
+    width: 36px; height: 36px; background: var(--blue-500);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  }
+
+  .nav-logo-icon svg { width: 20px; height: 20px; }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none; font-size: 14px; font-weight: 500;
+    color: var(--gray-600); transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--blue-600); }
+
+  .nav-cta {
+    background: var(--blue-500); color: var(--white);
+    border: none; padding: 10px 22px;
+    border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s, transform 0.15s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--blue-600); transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #EFF6FF 0%, #F0FDF9 50%, #EFF6FF 100%);
+    display: flex; align-items: center;
+    padding: 80px 5% 60px;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-blob {
+    position: absolute; border-radius: 50%; opacity: 0.15; pointer-events: none;
+  }
+  .hero-blob-1 { width: 600px; height: 600px; background: var(--blue-500); top: -200px; right: -150px; }
+  .hero-blob-2 { width: 400px; height: 400px; background: var(--teal-400); bottom: -100px; left: -100px; }
+
+  .hero-content {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    position: relative; z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-50); color: var(--blue-600);
+    border: 1px solid var(--blue-100); border-radius: 100px;
+    padding: 6px 14px; font-size: 13px; font-weight: 600; margin-bottom: 1.5rem;
+  }
+
+  .hero-badge-dot { width: 7px; height: 7px; background: var(--teal-400); border-radius: 50%; }
+
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 58px); font-weight: 800; line-height: 1.12;
+    color: var(--blue-900); margin-bottom: 1.25rem; letter-spacing: -1px;
+  }
+
+  .hero h1 span { color: var(--blue-500); }
+
+  .hero-desc {
+    font-size: 17px; color: var(--gray-600); margin-bottom: 2rem;
+    max-width: 480px; line-height: 1.75;
+  }
+
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--blue-500); color: var(--white);
+    padding: 14px 28px; border-radius: var(--radius-sm);
+    font-size: 15px; font-weight: 700; border: none;
+    cursor: pointer; transition: all 0.2s; text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--blue-600); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,0.3); }
+
+  .btn-outline {
+    background: transparent; color: var(--blue-600);
+    padding: 14px 28px; border-radius: var(--radius-sm);
+    font-size: 15px; font-weight: 600; border: 2px solid var(--blue-500);
+    cursor: pointer; transition: all 0.2s; text-decoration: none;
+    display: inline-block;
+  }
+  .btn-outline:hover { background: var(--blue-50); transform: translateY(-2px); }
+
+  /* ── QUEUE CARD (hero visual) ── */
+  .hero-visual { position: relative; }
+
+  .queue-card {
+    background: var(--white); border-radius: var(--radius-xl);
+    box-shadow: 0 24px 64px rgba(37,99,235,0.12), 0 4px 16px rgba(0,0,0,0.06);
+    padding: 28px; max-width: 380px; margin: 0 auto;
+    animation: floatCard 4s ease-in-out infinite;
+  }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .queue-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .queue-header-title { font-size: 13px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .live-badge {
+    display: flex; align-items: center; gap: 5px;
+    background: #DCFCE7; color: #166534;
+    padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 600;
+  }
+
+  .live-dot {
+    width: 7px; height: 7px; background: #22C55E; border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .queue-number {
+    text-align: center; padding: 20px 0;
+  }
+
+  .queue-number .label { font-size: 13px; color: var(--gray-400); font-weight: 500; margin-bottom: 6px; }
+  .queue-number .number { font-size: 72px; font-weight: 800; color: var(--blue-500); line-height: 1; }
+  .queue-number .name { font-size: 15px; color: var(--gray-600); font-weight: 500; margin-top: 6px; }
+
+  .queue-info {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;
+  }
+
+  .queue-info-item {
+    background: var(--gray-50); border-radius: var(--radius-sm);
+    padding: 12px; text-align: center;
+  }
+
+  .queue-info-item .val { font-size: 20px; font-weight: 800; color: var(--blue-700); }
+  .queue-info-item .lbl { font-size: 11px; color: var(--gray-400); font-weight: 500; margin-top: 2px; }
+
+  .queue-list { margin-top: 20px; }
+
+  .queue-list-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+  }
+  .queue-list-item:last-child { border-bottom: none; }
+
+  .queue-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--blue-50); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--blue-600); flex-shrink: 0;
+  }
+
+  .queue-list-item .q-name { font-weight: 600; color: var(--gray-900); font-size: 13px; }
+  .queue-list-item .q-doc { color: var(--gray-400); font-size: 11px; }
+
+  .q-num-badge {
+    margin-left: auto; background: var(--blue-50); color: var(--blue-600);
+    font-weight: 700; font-size: 12px; padding: 3px 9px; border-radius: 100px;
+  }
+
+  .q-active .q-num-badge { background: var(--blue-500); color: var(--white); }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    background: var(--blue-900); padding: 40px 5%;
+  }
+
+  .stats-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; text-align: center;
+  }
+
+  .stat-item .num {
+    font-size: 40px; font-weight: 800; color: var(--white); line-height: 1;
+  }
+  .stat-item .num span { color: var(--teal-400); }
+  .stat-item .desc { font-size: 14px; color: rgba(255,255,255,0.55); margin-top: 6px; font-weight: 500; }
+
+  /* ── SECTION BASE ── */
+  section { padding: 80px 5%; }
+
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--teal-400); margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 3.5vw, 42px); font-weight: 800; color: var(--blue-900);
+    line-height: 1.2; letter-spacing: -0.5px;
+  }
+
+  .section-title span { color: var(--blue-500); }
+
+  .section-desc {
+    font-size: 16px; color: var(--gray-600); max-width: 560px;
+    margin-top: 12px; line-height: 1.75;
+  }
+
+  /* ── PROBLEM ── */
+  .problems { background: var(--gray-50); }
+
+  .problem-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px; margin-top: 48px;
+  }
+
+  .problem-card {
+    background: var(--white); border-radius: var(--radius-md);
+    border: 1px solid var(--gray-200); padding: 28px;
+    transition: all 0.25s; cursor: default;
+  }
+  .problem-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(37,99,235,0.1); border-color: var(--blue-100); }
+
+  .problem-icon {
+    width: 52px; height: 52px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px; font-size: 24px;
+  }
+
+  .problem-icon.red { background: #FEF2F2; }
+  .problem-icon.amber { background: #FFFBEB; }
+  .problem-icon.blue { background: var(--blue-50); }
+  .problem-icon.purple { background: #F5F3FF; }
+
+  .problem-card h3 { font-size: 16px; font-weight: 700; color: var(--blue-900); margin-bottom: 8px; }
+  .problem-card p { font-size: 14px; color: var(--gray-600); line-height: 1.65; }
+
+  /* ── SOLUTION ── */
+  .solution-layout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; margin-top: 60px;
+  }
+
+  .solution-features { display: flex; flex-direction: column; gap: 24px; }
+
+  .feature-row {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 20px; border-radius: var(--radius-md);
+    border: 1px solid transparent; transition: all 0.2s; cursor: default;
+  }
+  .feature-row:hover { background: var(--blue-50); border-color: var(--blue-100); }
+
+  .feature-row-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    background: var(--blue-500); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+
+  .feature-row h4 { font-size: 15px; font-weight: 700; color: var(--blue-900); margin-bottom: 5px; }
+  .feature-row p { font-size: 14px; color: var(--gray-600); line-height: 1.6; }
+
+  /* booking flow mockup */
+  .booking-mockup {
+    background: var(--white); border-radius: var(--radius-xl);
+    box-shadow: 0 20px 60px rgba(37,99,235,0.1);
+    border: 1px solid var(--gray-200); overflow: hidden;
+  }
+
+  .mockup-bar {
+    background: var(--blue-500); padding: 14px 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .mockup-bar-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+
+  .mockup-bar-title { flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: var(--white); }
+
+  .mockup-body { padding: 20px; }
+
+  .step-tabs {
+    display: flex; gap: 6px; margin-bottom: 20px;
+  }
+
+  .step-tab {
+    flex: 1; padding: 8px; text-align: center; font-size: 12px; font-weight: 600;
+    border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s;
+    border: 1px solid var(--gray-200); color: var(--gray-400);
+  }
+  .step-tab.active { background: var(--blue-500); color: var(--white); border-color: var(--blue-500); }
+
+  .mockup-panel { display: none; }
+  .mockup-panel.active { display: block; }
+
+  .doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .doc-card {
+    border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+    padding: 12px; cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .doc-card:hover, .doc-card.selected { border-color: var(--blue-500); background: var(--blue-50); }
+  .doc-card .dc-icon { font-size: 22px; margin-bottom: 5px; }
+  .doc-card .dc-name { font-size: 12px; font-weight: 700; color: var(--blue-900); }
+  .doc-card .dc-avail { font-size: 11px; color: var(--teal-400); font-weight: 600; margin-top: 2px; }
+
+  .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+
+  .time-btn {
+    border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
+    padding: 8px 4px; font-size: 12px; font-weight: 600; color: var(--gray-600);
+    cursor: pointer; transition: all 0.15s; text-align: center; background: var(--white);
+  }
+  .time-btn:hover, .time-btn.selected { background: var(--blue-500); color: var(--white); border-color: var(--blue-500); }
+  .time-btn.full { background: var(--gray-100); color: var(--gray-400); cursor: not-allowed; border-style: dashed; }
+
+  .confirm-card {
+    background: var(--blue-50); border-radius: var(--radius-sm);
+    border: 1px solid var(--blue-100); padding: 16px; margin-top: 12px;
+  }
+
+  .confirm-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--blue-100);
+  }
+  .confirm-row:last-child { border-bottom: none; }
+  .confirm-row .key { color: var(--gray-600); }
+  .confirm-row .val { font-weight: 700; color: var(--blue-700); }
+
+  .btn-book {
+    width: 100%; margin-top: 14px; background: var(--blue-500); color: var(--white);
+    border: none; padding: 12px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-book:hover { background: var(--blue-600); }
+
+  /* ── HOW IT WORKS ── */
+  .how { background: var(--white); }
+
+  .steps-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;
+    margin-top: 56px; position: relative;
+  }
+
+  .steps-row::before {
+    content: '';
+    position: absolute; top: 28px; left: 10%; right: 10%; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--blue-100) 0, var(--blue-100) 8px, transparent 8px, transparent 16px);
+    z-index: 0;
+  }
+
+  .step-item { text-align: center; position: relative; z-index: 1; }
+
+  .step-circle {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--blue-500); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; margin: 0 auto 16px;
+    box-shadow: 0 0 0 8px var(--blue-50);
+  }
+
+  .step-item h4 { font-size: 15px; font-weight: 700; color: var(--blue-900); margin-bottom: 8px; }
+  .step-item p { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+
+  /* ── QUEUE MONITOR ── */
+  .monitor-section { background: var(--blue-900); }
+
+  .monitor-section .section-label { color: rgba(255,255,255,0.5); }
+  .monitor-section .section-title { color: var(--white); }
+  .monitor-section .section-desc { color: rgba(255,255,255,0.6); }
+
+  .monitor-layout {
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 4rem; margin-top: 56px; align-items: start;
+  }
+
+  .monitor-points { display: flex; flex-direction: column; gap: 20px; }
+
+  .monitor-point {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 18px; border-radius: var(--radius-md);
+    border: 1px solid rgba(255,255,255,0.08); transition: all 0.2s;
+  }
+  .monitor-point:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15); }
+
+  .monitor-point-icon {
+    width: 42px; height: 42px; flex-shrink: 0;
+    background: rgba(255,255,255,0.08); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+
+  .monitor-point h4 { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+  .monitor-point p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+  /* live monitor widget */
+  .monitor-widget {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-xl); padding: 24px; overflow: hidden;
+  }
+
+  .monitor-widget-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+  }
+
+  .monitor-widget-header h3 { font-size: 14px; font-weight: 700; color: var(--white); }
+
+  .live-indicator {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; color: #4ADE80;
+  }
+
+  .live-indicator-dot { width: 7px; height: 7px; background: #4ADE80; border-radius: 50%; animation: pulse 1.5s infinite; }
+
+  .current-serving {
+    background: var(--blue-500); border-radius: var(--radius-md);
+    padding: 20px; text-align: center; margin-bottom: 16px;
+  }
+
+  .current-serving .cs-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.5px; }
+  .current-serving .cs-num { font-size: 56px; font-weight: 800; color: var(--white); line-height: 1; }
+  .current-serving .cs-name { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.8); margin-top: 4px; }
+
+  .waiting-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .waiting-item {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.04); border-radius: var(--radius-sm);
+    padding: 10px 14px; border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.3s;
+  }
+  .waiting-item.incoming { animation: slideIn 0.4s ease; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .w-num { font-size: 14px; font-weight: 800; color: var(--blue-100); min-width: 28px; }
+  .w-info { flex: 1; }
+  .w-name { font-size: 13px; font-weight: 600; color: var(--white); }
+  .w-doc { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 1px; }
+  .w-time { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.4); }
+
+  .progress-bar-row { margin-top: 20px; }
+  .pb-label { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+  .pb-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; }
+  .pb-fill { height: 100%; background: var(--teal-400); border-radius: 100px; transition: width 1s ease; }
+
+  /* ── ABOUT / TEAM ── */
+  .about-section { background: var(--gray-50); }
+
+  .team-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px; margin-top: 48px;
+  }
+
+  .team-card {
+    background: var(--white); border-radius: var(--radius-md);
+    border: 1px solid var(--gray-200); padding: 24px 16px; text-align: center;
+    transition: all 0.25s;
+  }
+  .team-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(37,99,235,0.1); border-color: var(--blue-100); }
+
+  .team-avatar {
+    width: 60px; height: 60px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; margin: 0 auto 14px;
+  }
+
+  .team-card h4 { font-size: 14px; font-weight: 700; color: var(--blue-900); }
+  .team-card .nim { font-size: 12px; color: var(--gray-400); margin-top: 4px; font-weight: 500; }
+
+  /* ── CTA ── */
+  .cta-section {
+    background: linear-gradient(135deg, var(--blue-500) 0%, var(--blue-700) 100%);
+    text-align: center; padding: 80px 5%;
+  }
+
+  .cta-section h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; color: var(--white); margin-bottom: 16px; }
+  .cta-section p { font-size: 17px; color: rgba(255,255,255,0.8); margin-bottom: 36px; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+  .cta-btn {
+    background: var(--white); color: var(--blue-600);
+    padding: 16px 40px; border-radius: var(--radius-sm);
+    font-size: 16px; font-weight: 800; border: none;
+    cursor: pointer; transition: all 0.2s; text-decoration: none;
+    display: inline-block;
+  }
+  .cta-btn:hover { background: var(--blue-50); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--gray-900); padding: 40px 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+
+  .footer-brand {
+    font-size: 20px; font-weight: 800; color: var(--white); display: flex; align-items: center; gap: 8px;
+  }
+
+  footer p { font-size: 13px; color: rgba(255,255,255,0.35); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero-content, .solution-layout, .monitor-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .steps-row { grid-template-columns: 1fr 1fr; }
+    .steps-row::before { display: none; }
+    .stats-inner { grid-template-columns: 1fr 1fr; }
+    .hero-visual { display: none; }
+    nav .nav-links { display: none; }
+  }
+
+  @media (max-width: 560px) {
+    .stats-inner, .steps-row, .team-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── LOGIN PAGE ── */
+  #loginPage {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(160deg, #EFF6FF 0%, #F0FDF9 50%, #EFF6FF 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  #loginPage.hidden {
+    opacity: 0; transform: scale(1.04); pointer-events: none;
+  }
+
+  .login-blob {
+    position: absolute; border-radius: 50%; opacity: 0.12; pointer-events: none;
+  }
+  .login-blob-1 { width: 500px; height: 500px; background: var(--blue-500); top: -150px; right: -100px; }
+  .login-blob-2 { width: 350px; height: 350px; background: var(--teal-400); bottom: -80px; left: -80px; }
+
+  .login-card {
+    background: var(--white); border-radius: var(--radius-xl);
+    box-shadow: 0 32px 80px rgba(37,99,235,0.14), 0 4px 20px rgba(0,0,0,0.06);
+    padding: 48px 44px; max-width: 440px; width: 100%; position: relative; z-index: 1;
+    animation: loginFadeIn 0.5s ease;
+  }
+
+  @keyframes loginFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-logo {
+    display: flex; align-items: center; gap: 10px; justify-content: center;
+    margin-bottom: 36px;
+  }
+  .login-logo-icon {
+    width: 44px; height: 44px; background: var(--blue-500);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  }
+  .login-logo-text {
+    font-size: 26px; font-weight: 800; color: var(--blue-600);
+  }
+
+  .login-title {
+    text-align: center; font-size: 22px; font-weight: 800;
+    color: var(--blue-900); margin-bottom: 6px;
+  }
+  .login-sub {
+    text-align: center; font-size: 14px; color: var(--gray-400);
+    margin-bottom: 32px; font-weight: 500;
+  }
+
+  .login-field { margin-bottom: 18px; }
+  .login-field label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--gray-600); margin-bottom: 6px;
+  }
+  .login-field input {
+    width: 100%; padding: 12px 16px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--gray-200); font-size: 14px; font-family: inherit;
+    color: var(--gray-900); background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  .login-field input:focus {
+    border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+  .login-field input.error { border-color: #EF4444; }
+
+  .login-error {
+    display: none; background: #FEF2F2; border: 1px solid #FCA5A5;
+    color: #DC2626; border-radius: var(--radius-sm);
+    padding: 10px 14px; font-size: 13px; font-weight: 600;
+    margin-bottom: 16px; text-align: center;
+  }
+  .login-error.show { display: block; animation: shake 0.3s ease; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .login-btn {
+    width: 100%; padding: 14px; background: var(--blue-500);
+    color: var(--white); border: none; border-radius: var(--radius-sm);
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s; margin-top: 6px; font-family: inherit;
+  }
+  .login-btn:hover { background: var(--blue-600); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(37,99,235,0.28); }
+  .login-btn:active { transform: translateY(0); }
+
+  .login-hint {
+    margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--gray-100);
+    text-align: center;
+  }
+  .login-hint p { font-size: 12px; color: var(--gray-400); font-weight: 500; }
+  .login-hint-accounts { display: flex; gap: 10px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+  .login-hint-acc {
+    background: var(--gray-100); border-radius: 100px;
+    padding: 4px 12px; font-size: 11px; font-weight: 700; color: var(--gray-600);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .login-hint-acc:hover { background: var(--blue-50); color: var(--blue-600); }
+
+  /* ── USER PROFILE CHIP (navbar) ── */
+  .user-chip {
+    display: none; align-items: center; gap: 8px;
+    background: var(--blue-50); border-radius: 100px;
+    padding: 6px 14px 6px 6px;
+    border: 1px solid var(--blue-100);
+  }
+  .user-chip.visible { display: flex; }
+  .user-chip-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue-500); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+  }
+  .user-chip-name { font-size: 13px; font-weight: 700; color: var(--blue-700); }
+  .logout-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--gray-400); font-size: 12px; font-weight: 600;
+    padding: 2px 4px; transition: color 0.15s;
+  }
+  .logout-btn:hover { color: #DC2626; }
+
+  /* ── BOOKING SUCCESS TOAST ── */
+  .booking-toast {
+    display: none;
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    z-index: 5000; min-width: 360px; max-width: 480px;
+    background: #fff; border-radius: var(--radius-md);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 4px 16px rgba(0,0,0,0.08);
+    overflow: hidden; animation: toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .booking-toast.show { display: block; }
+  @keyframes toastIn {
+    from { opacity:0; transform: translateX(-50%) translateY(20px); }
+    to { opacity:1; transform: translateX(-50%) translateY(0); }
+  }
+  .toast-bar { height: 5px; background: linear-gradient(90deg, #22C55E, #16A34A); }
+  .toast-body {
+    padding: 18px 20px; display: flex; align-items: flex-start; gap: 14px;
+  }
+  .toast-icon {
+    width: 42px; height: 42px; background: #DCFCE7; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .toast-text-title {
+    font-size: 15px; font-weight: 800; color: #166534; margin-bottom: 4px;
+  }
+  .toast-text-body { font-size: 13px; color: var(--gray-600); line-height: 1.5; }
+  .toast-queue-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0;
+    border-radius: 100px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+    margin-top: 8px;
+  }
+
+  /* ── LIVE QUEUE — highlight user's slot ── */
+  .waiting-item.user-slot {
+    background: rgba(29,158,117,0.12);
+    border-color: rgba(29,158,117,0.3);
+  }
+  .waiting-item.user-slot .w-name { font-weight: 800; color: #4ADE80; font-size: 14px; }
+  .waiting-item.user-slot .w-num { color: #4ADE80; }
+
+  /* ── DATE GRID ── */
+  .date-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+    margin-bottom: 4px;
+  }
+  .date-btn {
+    border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
+    padding: 7px 4px; font-size: 11px; font-weight: 600; color: var(--gray-600);
+    cursor: pointer; transition: all 0.15s; text-align: center; background: var(--white);
+  }
+  .date-btn .db-day { font-size: 9px; color: var(--gray-400); display: block; }
+  .date-btn:hover, .date-btn.selected { background: var(--blue-500); color: var(--white); border-color: var(--blue-500); }
+  .date-btn.selected .db-day { color: rgba(255,255,255,0.75); }
+
+  /* ── NOTIFICATION TOASTS ── */
+  .notif-toast {
+    display: none;
+    position: fixed; top: 80px; right: 24px;
+    z-index: 6000; min-width: 320px; max-width: 400px;
+    background: #fff; border-radius: var(--radius-md);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 4px 16px rgba(0,0,0,0.08);
+    overflow: hidden;
+    animation: notifIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .notif-toast.show { display: block; }
+  @keyframes notifIn {
+    from { opacity:0; transform: translateX(30px); }
+    to { opacity:1; transform: translateX(0); }
+  }
+  .notif-toast .notif-bar-turn { height: 4px; background: linear-gradient(90deg, #2563EB, #1D9E75); }
+  .notif-toast .notif-bar-remind { height: 4px; background: linear-gradient(90deg, #F59E0B, #EF4444); }
+  .notif-toast .notif-body { padding: 16px 18px; display: flex; align-items: flex-start; gap: 12px; }
+  .notif-toast .notif-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .notif-toast .notif-icon.turn { background: #EFF6FF; }
+  .notif-toast .notif-icon.remind { background: #FFF7ED; }
+  .notif-toast .notif-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+  .notif-toast .notif-title.turn { color: #1E40AF; }
+  .notif-toast .notif-title.remind { color: #92400E; }
+  .notif-toast .notif-msg { font-size: 12px; color: var(--gray-600); line-height: 1.5; }
+  .notif-toast .notif-close {
+    position: absolute; top: 8px; right: 10px;
+    background: none; border: none; cursor: pointer;
+    font-size: 14px; color: var(--gray-400); padding: 2px 6px;
+  }
+  .notif-toast .notif-close:hover { color: var(--gray-900); }
+
+  /* Monitor widget doctor label dynamic */
+  #monitorDocLabel { font-weight: 700; }
+
+  /* ── KLINIK SECTION ── */
+  .klinik-section { background: var(--white); }
+
+  .klinik-filter-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; margin: 28px 0 32px;
+  }
+
+  .klinik-filter-btn {
+    padding: 8px 18px; border-radius: 100px;
+    border: 1.5px solid var(--gray-200); background: var(--white);
+    font-size: 13px; font-weight: 600; color: var(--gray-600);
+    cursor: pointer; transition: all 0.18s; font-family: inherit;
+  }
+  .klinik-filter-btn:hover { border-color: var(--blue-300); color: var(--blue-600); background: var(--blue-50); }
+  .klinik-filter-btn.active { background: var(--blue-500); color: var(--white); border-color: var(--blue-500); }
+
+  .klinik-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .klinik-card {
+    background: var(--white); border-radius: var(--radius-md);
+    border: 1.5px solid var(--gray-200); padding: 22px 22px 18px;
+    transition: all 0.22s; cursor: default;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .klinik-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(37,99,235,0.1); border-color: var(--blue-100); }
+  .klinik-card.hidden { display: none; }
+
+  .klinik-card-header { display: flex; align-items: flex-start; gap: 14px; }
+
+  .klinik-icon {
+    width: 52px; height: 52px; border-radius: var(--radius-sm);
+    background: var(--blue-50); display: flex; align-items: center;
+    justify-content: center; font-size: 24px; flex-shrink: 0;
+  }
+
+  .klinik-name { font-size: 15px; font-weight: 800; color: var(--blue-900); margin-bottom: 3px; }
+  .klinik-address { font-size: 12px; color: var(--gray-400); font-weight: 500; line-height: 1.5; }
+
+  .klinik-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .klinik-tag {
+    background: var(--blue-50); color: var(--blue-600);
+    border: 1px solid var(--blue-100); border-radius: 100px;
+    padding: 3px 10px; font-size: 11px; font-weight: 700;
+  }
+
+  .klinik-tag.teal { background: #F0FDF9; color: var(--teal-500); border-color: #A7F3D0; }
+
+  .klinik-meta {
+    display: flex; gap: 14px; padding-top: 10px;
+    border-top: 1px solid var(--gray-100); align-items: center;
+  }
+
+  .klinik-meta-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--gray-600); font-weight: 500; }
+
+  .klinik-status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .klinik-status-dot.open { background: #22C55E; }
+  .klinik-status-dot.busy { background: #F59E0B; }
+
+  .klinik-select-btn {
+    margin-top: auto; width: 100%;
+    background: var(--blue-50); color: var(--blue-600);
+    border: 1.5px solid var(--blue-100); border-radius: var(--radius-sm);
+    padding: 9px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .klinik-select-btn:hover { background: var(--blue-500); color: var(--white); border-color: var(--blue-500); }
+  .klinik-select-btn.selected-clinic { background: var(--teal-400); color: var(--white); border-color: var(--teal-400); }
+
+  /* ── BOOKING: step 0 — pilih klinik ── */
+  .klinik-mini-grid { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+
+  .klinik-mini-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--gray-200); cursor: pointer;
+    transition: all 0.15s; background: var(--white);
+  }
+  .klinik-mini-card:hover, .klinik-mini-card.selected { border-color: var(--blue-500); background: var(--blue-50); }
+
+  .klinik-mini-icon { font-size: 20px; flex-shrink: 0; }
+  .klinik-mini-name { font-size: 13px; font-weight: 700; color: var(--blue-900); }
+  .klinik-mini-loc { font-size: 11px; color: var(--gray-400); }
+  .klinik-mini-badge {
+    margin-left: auto; font-size: 11px; font-weight: 700;
+    background: #DCFCE7; color: #166534; padding: 2px 8px; border-radius: 100px;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-blob login-blob-1"></div>
+  <div class="login-blob login-blob-2"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <span class="login-logo-text">MedQueue</span>
+    </div>
+    <h2 class="login-title">Selamat Datang 👋</h2>
+    <p class="login-sub">Masuk ke akun Anda untuk melanjutkan</p>
+
+    <div class="login-error" id="loginError">Username atau password salah. Silakan coba lagi.</div>
+
+    <div class="login-field">
+      <label for="loginUsername">Username</label>
+      <input type="text" id="loginUsername" placeholder="Masukkan username Anda" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" placeholder="Masukkan password Anda" autocomplete="current-password">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Masuk ke MedQueue</button>
+
+    <div class="login-hint">
+      <p>Coba akun demo:</p>
+      <div class="login-hint-accounts">
+        <span class="login-hint-acc" onclick="fillLogin('Adrian','pass123')">Adrian</span>
+        <span class="login-hint-acc" onclick="fillLogin('Gerald','pass123')">Gerald</span>
+        <span class="login-hint-acc" onclick="fillLogin('Jonathan','pass123')">Jonathan</span>
+        <span class="login-hint-acc" onclick="fillLogin('Thomson','pass123')">Thomson</span>
+        <span class="login-hint-acc" onclick="fillLogin('Alfaz','pass123')">Alfaz</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING SUCCESS TOAST -->
+<div class="booking-toast" id="bookingToast">
+  <div class="toast-bar"></div>
+  <div class="toast-body">
+    <div class="toast-icon">✅</div>
+    <div>
+      <div class="toast-text-title">Bookingan Anda sudah masuk dalam antrian!</div>
+      <div class="toast-text-body" id="toastMessage">Nomor antrian Anda telah dikonfirmasi.</div>
+      <div class="toast-queue-badge">
+        <span>🟢</span> <span id="toastQueueNum">A-12</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION: Next Up (1 queue before user) -->
+<div class="notif-toast" id="notifNextUpToast">
+  <div class="notif-bar-remind"></div>
+  <button class="notif-close" onclick="closeNotif('notifNextUpToast')">✕</button>
+  <div class="notif-body">
+    <div class="notif-icon remind">⚠️</div>
+    <div>
+      <div class="notif-title remind">Sebentar Lagi Giliran Anda!</div>
+      <div class="notif-msg" id="notifNextUpMsg">Antrian sebelum Anda sedang dilayani. Bersiaplah dan segera menuju klinik!</div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION: Your Turn -->
+<div class="notif-toast" id="notifTurnToast">
+  <div class="notif-bar-turn"></div>
+  <button class="notif-close" onclick="closeNotif('notifTurnToast')">✕</button>
+  <div class="notif-body">
+    <div class="notif-icon turn">🔔</div>
+    <div>
+      <div class="notif-title turn">Giliran Anda Sekarang!</div>
+      <div class="notif-msg" id="notifTurnMsg">Nomor antrian Anda sedang dipanggil. Segera menuju loket pemeriksaan.</div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION: Booking confirmed reminder -->
+<div class="notif-toast" id="notifReminderToast">
+  <div class="notif-bar-remind"></div>
+  <button class="notif-close" onclick="closeNotif('notifReminderToast')">✕</button>
+  <div class="notif-body">
+    <div class="notif-icon remind">⏰</div>
+    <div>
+      <div class="notif-title remind">Antrian Anda Terdaftar!</div>
+      <div class="notif-msg" id="notifReminderMsg">Pantau posisi antrian Anda secara real-time di Live Queue.</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+      </svg>
+    </div>
+    MedQueue
+  </a>
+  <ul class="nav-links">
+    <li><a href="#masalah">Masalah</a></li>
+    <li><a href="#klinik">Klinik</a></li>
+    <li><a href="#solusi">Solusi</a></li>
+    <li><a href="#cara-kerja">Cara Kerja</a></li>
+    <li><a href="#monitor">Live Queue</a></li>
+    <li><a href="#tentang">Tim</a></li>
+  </ul>
+  <a href="#solusi" class="nav-cta" id="navCta">Mulai Sekarang</a>
+  <div class="user-chip" id="userChip">
+    <div class="user-chip-avatar" id="userChipAvatar">?</div>
+    <span class="user-chip-name" id="userChipName">User</span>
+    <button class="logout-btn" onclick="doLogout()">Keluar</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        Platform Antrian Klinik Digital
+      </div>
+      <h1>Antri Lebih Cerdas, <span>Layanan Lebih Cepat</span></h1>
+      <p class="hero-desc">MedQueue memungkinkan pasien booking appointment secara online, memantau antrian secara real-time, dan mengurangi kepadatan ruang tunggu klinik.</p>
+      <div class="hero-actions">
+        <a href="#solusi" class="btn-primary">Lihat Fitur</a>
+        <a href="#cara-kerja" class="btn-outline">Cara Kerja →</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="queue-card">
+        <div class="queue-header">
+          <span class="queue-header-title">Nomor Antrian Anda</span>
+          <div class="live-badge"><div class="live-dot"></div> Live</div>
+        </div>
+        <div class="queue-number">
+          <div class="label">Dr. Siti Rahayu — Umum</div>
+          <div class="number" id="heroQueueNum">A-07</div>
+          <div class="name">Estimasi tunggu: <b id="heroWait">18 menit</b></div>
+        </div>
+        <div class="queue-info">
+          <div class="queue-info-item">
+            <div class="val" id="heroNowServing">A-05</div>
+            <div class="lbl">Sedang dilayani</div>
+          </div>
+          <div class="queue-info-item">
+            <div class="val" id="heroAhead">2</div>
+            <div class="lbl">Antrian di depan</div>
+          </div>
+        </div>
+        <div class="queue-list">
+          <div class="queue-list-item q-active">
+            <div class="queue-avatar">AF</div>
+            <div>
+              <div class="q-name">Ahmad Fauzi</div>
+              <div class="q-doc">Dr. Siti Rahayu</div>
+            </div>
+            <div class="q-num-badge">A-05</div>
+          </div>
+          <div class="queue-list-item">
+            <div class="queue-avatar" style="background:#F0FDF9;color:#0F6E56;">BK</div>
+            <div>
+              <div class="q-name">Budi Kurniawan</div>
+              <div class="q-doc">Dr. Siti Rahayu</div>
+            </div>
+            <div class="q-num-badge">A-06</div>
+          </div>
+          <div class="queue-list-item">
+            <div class="queue-avatar" style="background:#FEF9C3;color:#854D0E;">GY</div>
+            <div>
+              <div class="q-name">Gerald Young</div>
+              <div class="q-doc">Dr. Siti Rahayu</div>
+            </div>
+            <div class="q-num-badge">A-07</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="num"><span id="cnt1">0</span>%</div>
+      <div class="desc">Pengurangan waktu tunggu</div>
+    </div>
+    <div class="stat-item">
+      <div class="num"><span id="cnt2">0</span>+</div>
+      <div class="desc">Klinik yang bisa dilayani</div>
+    </div>
+    <div class="stat-item">
+      <div class="num"><span id="cnt3">0</span>k</div>
+      <div class="desc">Estimasi pasien per bulan</div>
+    </div>
+    <div class="stat-item">
+      <div class="num"><span id="cnt4">0</span>/7</div>
+      <div class="desc">Monitoring real-time</div>
+    </div>
+  </div>
+</div>
+
+<!-- MASALAH -->
+<section class="problems" id="masalah">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Mengapa MedQueue?</p>
+      <h2 class="section-title">Masalah yang <span>Kami Selesaikan</span></h2>
+      <p class="section-desc">Sistem antrian klinik konvensional menghadapi berbagai hambatan yang merugikan pasien dan tenaga kesehatan.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card reveal">
+        <div class="problem-icon red">⏰</div>
+        <h3>Waktu tunggu terlalu lama</h3>
+        <p>Pasien harus datang lebih awal hanya untuk mengambil nomor antrian, lalu menunggu berjam-jam tanpa kepastian.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon amber">📋</div>
+        <h3>Pencatatan masih manual</h3>
+        <p>Petugas loket mencatat data antrian dengan kertas sehingga rentan kesalahan dan tidak efisien.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon blue">👁️</div>
+        <h3>Tidak ada informasi real-time</h3>
+        <p>Pasien tidak bisa melacak posisi antrian mereka, sehingga terpaksa terus-menerus berada di ruang tunggu.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon purple">🏥</div>
+        <h3>Ruang tunggu overcapacity</h3>
+        <p>Ketidakpastian waktu tunggu menyebabkan pasien menumpuk di ruang tunggu sehingga berisiko bagi kesehatan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DAFTAR KLINIK -->
+<section class="klinik-section" id="klinik">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Jaringan Klinik</p>
+      <h2 class="section-title">Temukan Klinik <span>Terdekat Anda</span></h2>
+      <p class="section-desc">Pilih klinik yang sesuai dengan kebutuhan dan lokasi Anda, lalu langsung booking antrian secara digital.</p>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="klinik-filter-bar reveal">
+      <button class="klinik-filter-btn active" onclick="filterKlinik('semua', this)">🏥 Semua</button>
+      <button class="klinik-filter-btn" onclick="filterKlinik('umum', this)">🩺 Umum</button>
+      <button class="klinik-filter-btn" onclick="filterKlinik('gigi', this)">🦷 Gigi</button>
+      <button class="klinik-filter-btn" onclick="filterKlinik('anak', this)">👶 Anak</button>
+      <button class="klinik-filter-btn" onclick="filterKlinik('kulit', this)">✨ Kulit</button>
+      <button class="klinik-filter-btn" onclick="filterKlinik('24jam', this)">🌙 24 Jam</button>
+    </div>
+
+    <!-- Klinik Grid -->
+    <div class="klinik-grid reveal" id="klinikGrid">
+
+      <div class="klinik-card" data-tags="umum gigi anak kulit">
+        <div class="klinik-card-header">
+          <div class="klinik-icon">🏥</div>
+          <div>
+            <div class="klinik-name">Klinik Sehat Bersama</div>
+            <div class="klinik-address">Jl. Kebon Jeruk No. 12, Jakarta Barat</div>
+          </div>
+        </div>
+        <div class="klinik-tags">
+          <span class="klinik-tag">Umum</span>
+          <span class="klinik-tag">Gigi</span>
+          <span class="klinik-tag">Anak</span>
+          <span class="klinik-tag teal">Buka 24 Jam</span>
+        </div>
+        <div class="klinik-meta">
+          <div class="klinik-meta-item"><div class="klinik-status-dot open"></div> Buka</div>
+          <div class="klinik-meta-item">👨‍⚕️ 4 Dokter</div>
+          <div class="klinik-meta-item">⏱ ~10 mnt/pasien</div>
+        </div>
+        <button class="klinik-select-btn" onclick="pilihKlinikDariSection('Klinik Sehat Bersama', this)">📋 Daftar Antrian</button>
+      </div>
+
+      <div class="klinik-card" data-tags="gigi kulit">
+        <div class="klinik-card-header">
+          <div class="klinik-icon">🦷</div>
+          <div>
+            <div class="klinik-name">Klinik Mitra Husada</div>
+            <div class="klinik-address">Jl. Sudirman No. 88, Jakarta Selatan</div>
+          </div>
+        </div>
+        <div class="klinik-tags">
+          <span class="klinik-tag">Gigi</span>
+          <span class="klinik-tag">Kulit</span>
+        </div>
+        <div class="klinik-meta">
+          <div class="klinik-meta-item"><div class="klinik-status-dot open"></div> Buka</div>
+          <div class="klinik-meta-item">👨‍⚕️ 2 Dokter</div>
+          <div class="klinik-meta-item">⏱ ~12 mnt/pasien</div>
+        </div>
+        <button class="klinik-select-btn" onclick="pilihKlinikDariSection('Klinik Mitra Husada', this)">📋 Daftar Antrian</button>
+      </div>
+
+      <div class="klinik-card" data-tags="anak umum">
+        <div class="klinik-card-header">
+          <div class="klinik-icon">👶</div>
+          <div>
+            <div class="klinik-name">Klinik Tumbuh Kembang</div>
+            <div class="klinik-address">Jl. Pramuka No. 45, Jakarta Timur</div>
+          </div>
+        </div>
+        <div class="klinik-tags">
+          <span class="klinik-tag">Anak</span>
+          <span class="klinik-tag">Umum</span>
+        </div>
+        <div class="klinik-meta">
+          <div class="klinik-meta-item"><div class="klinik-status-dot busy"></div> Sibuk</div>
+          <div class="klinik-meta-item">👨‍⚕️ 3 Dokter</div>
+          <div class="klinik-meta-item">⏱ ~15 mnt/pasien</div>
+        </div>
+        <button class="klinik-select-btn" onclick="pilihKlinikDariSection('Klinik Tumbuh Kembang', this)">📋 Daftar Antrian</button>
+      </div>
+
+      <div class="klinik-card" data-tags="kulit umum 24jam">
+        <div class="klinik-card-header">
+          <div class="klinik-icon">✨</div>
+          <div>
+            <div class="klinik-name">Klinik Kulit & Estetika Plus</div>
+            <div class="klinik-address">Jl. Gatot Subroto No. 7, Jakarta Pusat</div>
+          </div>
+        </div>
+        <div class="klinik-tags">
+          <span class="klinik-tag">Kulit</span>
+          <span class="klinik-tag">Umum</span>
+          <span class="klinik-tag teal">Buka 24 Jam</span>
+        </div>
+        <div class="klinik-meta">
+          <div class="klinik-meta-item"><div class="klinik-status-dot open"></div> Buka</div>
+          <div class="klinik-meta-item">👨‍⚕️ 2 Dokter</div>
+          <div class="klinik-meta-item">⏱ ~8 mnt/pasien</div>
+        </div>
+        <button class="klinik-select-btn" onclick="pilihKlinikDariSection('Klinik Kulit & Estetika Plus', this)">📋 Daftar Antrian</button>
+      </div>
+
+      <div class="klinik-card" data-tags="umum gigi 24jam">
+        <div class="klinik-card-header">
+          <div class="klinik-icon">🏨</div>
+          <div>
+            <div class="klinik-name">Klinik Harmoni Medika</div>
+            <div class="klinik-address">Jl. Mangga Dua Raya No. 3, Jakarta Utara</div>
+          </div>
+        </div>
+        <div class="klinik-tags">
+          <span class="klinik-tag">Umum</span>
+          <span class="klinik-tag">Gigi</span>
+          <span class="klinik-tag teal">Buka 24 Jam</span>
+        </div>
+        <div class="klinik-meta">
+          <div class="klinik-meta-item"><div class="klinik-status-dot open"></div> Buka</div>
+          <div class="klinik-meta-item">👨‍⚕️ 5 Dokter</div>
+          <div class="klinik-meta-item">⏱ ~10 mnt/pasien</div>
+        </div>
+        <button class="klinik-select-btn" onclick="pilihKlinikDariSection('Klinik Harmoni Medika', this)">📋 Daftar Antrian</button>
+      </div>
+
+      <div class="klinik-card" data-tags="anak gigi">
+        <div class="klinik-card-header">
+          <div class="klinik-icon">🌿</div>
+          <div>
+            <div class="klinik-name">Klinik Bina Sehat</div>
+            <div class="klinik-address">Jl. TB Simatupang No. 22, Jakarta Selatan</div>
+          </div>
+        </div>
+        <div class="klinik-tags">
+          <span class="klinik-tag">Anak</span>
+          <span class="klinik-tag">Gigi</span>
+        </div>
+        <div class="klinik-meta">
+          <div class="klinik-meta-item"><div class="klinik-status-dot open"></div> Buka</div>
+          <div class="klinik-meta-item">👨‍⚕️ 2 Dokter</div>
+          <div class="klinik-meta-item">⏱ ~11 mnt/pasien</div>
+        </div>
+        <button class="klinik-select-btn" onclick="pilihKlinikDariSection('Klinik Bina Sehat', this)">📋 Daftar Antrian</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SOLUSI -->
+<section id="solusi">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Fitur Utama</p>
+      <h2 class="section-title">Solusi <span>Lengkap & Terintegrasi</span></h2>
+    </div>
+    <div class="solution-layout">
+      <div class="solution-features reveal">
+        <div class="feature-row">
+          <div class="feature-row-icon">📅</div>
+          <div>
+            <h4>Booking Appointment Online</h4>
+            <p>Pasien dapat memilih dokter, tanggal, dan jam kunjungan dari rumah tanpa perlu datang langsung ke klinik.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-row-icon">📡</div>
+          <div>
+            <h4>Monitoring Antrian Real-Time</h4>
+            <p>Lihat posisi antrian dan estimasi waktu tunggu kapan saja melalui smartphone. Notifikasi otomatis saat giliran mendekat.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-row-icon">🩺</div>
+          <div>
+            <h4>Manajemen Jadwal Dokter</h4>
+            <p>Pihak klinik dapat mengatur jadwal dokter, kapasitas slot, dan alur pelayanan secara digital dan terpusat.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-row-icon">📊</div>
+          <div>
+            <h4>Dashboard Administrasi</h4>
+            <p>Laporan harian, mingguan, dan bulanan untuk membantu klinik meningkatkan efisiensi operasional.</p>
+          </div>
+        </div>
+      </div>
+      <!-- BOOKING MOCKUP -->
+      <div class="reveal">
+        <div class="booking-mockup">
+          <div class="mockup-bar">
+            <div class="mockup-bar-dot"></div>
+            <div class="mockup-bar-dot"></div>
+            <div class="mockup-bar-dot"></div>
+            <div class="mockup-bar-title">MedQueue — Booking Appointment</div>
+          </div>
+          <div class="mockup-body">
+            <div class="step-tabs">
+              <div class="step-tab active" onclick="switchTab(0)">1 Klinik</div>
+              <div class="step-tab" onclick="switchTab(1)">2 Dokter</div>
+              <div class="step-tab" onclick="switchTab(2)">3 Jadwal</div>
+              <div class="step-tab" onclick="switchTab(3)">4 Konfirmasi</div>
+            </div>
+
+            <!-- PANEL 0: Pilih Klinik -->
+            <div class="mockup-panel active" id="panel-0">
+              <p style="font-size:12px;color:var(--gray-400);margin-bottom:10px;font-weight:600;">PILIH KLINIK</p>
+              <div class="klinik-mini-grid" id="klinikMiniGrid">
+                <div class="klinik-mini-card selected" onclick="selectKlinik(this)" data-klinik="Klinik Sehat Bersama">
+                  <div class="klinik-mini-icon">🏥</div>
+                  <div>
+                    <div class="klinik-mini-name">Klinik Sehat Bersama</div>
+                    <div class="klinik-mini-loc">Kebon Jeruk, Jakarta Barat</div>
+                  </div>
+                  <span class="klinik-mini-badge">Buka</span>
+                </div>
+                <div class="klinik-mini-card" onclick="selectKlinik(this)" data-klinik="Klinik Mitra Husada">
+                  <div class="klinik-mini-icon">🦷</div>
+                  <div>
+                    <div class="klinik-mini-name">Klinik Mitra Husada</div>
+                    <div class="klinik-mini-loc">Sudirman, Jakarta Selatan</div>
+                  </div>
+                  <span class="klinik-mini-badge">Buka</span>
+                </div>
+                <div class="klinik-mini-card" onclick="selectKlinik(this)" data-klinik="Klinik Tumbuh Kembang">
+                  <div class="klinik-mini-icon">👶</div>
+                  <div>
+                    <div class="klinik-mini-name">Klinik Tumbuh Kembang</div>
+                    <div class="klinik-mini-loc">Pramuka, Jakarta Timur</div>
+                  </div>
+                  <span class="klinik-mini-badge" style="background:#FEF3C7;color:#92400E;">Sibuk</span>
+                </div>
+                <div class="klinik-mini-card" onclick="selectKlinik(this)" data-klinik="Klinik Kulit & Estetika Plus">
+                  <div class="klinik-mini-icon">✨</div>
+                  <div>
+                    <div class="klinik-mini-name">Klinik Kulit & Estetika Plus</div>
+                    <div class="klinik-mini-loc">Gatot Subroto, Jakarta Pusat</div>
+                  </div>
+                  <span class="klinik-mini-badge">Buka</span>
+                </div>
+                <div class="klinik-mini-card" onclick="selectKlinik(this)" data-klinik="Klinik Harmoni Medika">
+                  <div class="klinik-mini-icon">🏨</div>
+                  <div>
+                    <div class="klinik-mini-name">Klinik Harmoni Medika</div>
+                    <div class="klinik-mini-loc">Mangga Dua, Jakarta Utara</div>
+                  </div>
+                  <span class="klinik-mini-badge">Buka</span>
+                </div>
+                <div class="klinik-mini-card" onclick="selectKlinik(this)" data-klinik="Klinik Bina Sehat">
+                  <div class="klinik-mini-icon">🌿</div>
+                  <div>
+                    <div class="klinik-mini-name">Klinik Bina Sehat</div>
+                    <div class="klinik-mini-loc">TB Simatupang, Jakarta Selatan</div>
+                  </div>
+                  <span class="klinik-mini-badge">Buka</span>
+                </div>
+              </div>
+              <button class="btn-book" style="margin-top:12px;" onclick="goToDoctor()">Lanjut →</button>
+            </div>
+
+            <!-- PANEL 1: Pilih Dokter -->
+            <div class="mockup-panel" id="panel-1">
+              <p style="font-size:12px;color:var(--gray-400);margin-bottom:4px;font-weight:600;">PILIH DOKTER — <span id="bookingKlinikLabel" style="color:var(--blue-600);">Klinik Sehat Bersama</span></p>
+              <div class="doc-grid" style="margin-top:8px;">
+                <div class="doc-card selected" onclick="selectDoc(this)" data-name="Dr. Siti Rahayu" data-spec="Umum" data-icon="👩‍⚕️">
+                  <div class="dc-icon">👩‍⚕️</div>
+                  <div class="dc-name">Dr. Siti Rahayu</div>
+                  <div class="dc-avail">Umum · Tersedia</div>
+                </div>
+                <div class="doc-card" onclick="selectDoc(this)" data-name="Dr. Ahmad Rizky" data-spec="Gigi" data-icon="👨‍⚕️">
+                  <div class="dc-icon">👨‍⚕️</div>
+                  <div class="dc-name">Dr. Ahmad Rizky</div>
+                  <div class="dc-avail">Gigi · Tersedia</div>
+                </div>
+                <div class="doc-card" onclick="selectDoc(this)" data-name="Dr. Maya Dewi" data-spec="Anak" data-icon="👩‍⚕️">
+                  <div class="dc-icon">👩‍⚕️</div>
+                  <div class="dc-name">Dr. Maya Dewi</div>
+                  <div class="dc-avail">Anak · Tersedia</div>
+                </div>
+                <div class="doc-card" onclick="selectDoc(this)" data-name="Dr. Budi Santoso" data-spec="Kulit" data-icon="👨‍⚕️">
+                  <div class="dc-icon">👨‍⚕️</div>
+                  <div class="dc-name">Dr. Budi Santoso</div>
+                  <div class="dc-avail">Kulit · Tersedia</div>
+                </div>
+              </div>
+              <button class="btn-book" onclick="goToSchedule()">Lanjut →</button>
+            </div>
+
+            <!-- PANEL 2: Pilih Jadwal -->
+            <div class="mockup-panel" id="panel-2">
+              <p style="font-size:12px;color:var(--gray-400);margin-bottom:8px;font-weight:600;">PILIH TANGGAL</p>
+              <div class="date-grid" id="dateGrid"></div>
+              <p style="font-size:12px;color:var(--gray-400);margin:12px 0 6px;font-weight:600;">PILIH JAM — <span id="scheduleDocLabel">Dr. Siti Rahayu</span></p>
+              <div class="time-grid" id="timeGrid"></div>
+              <button class="btn-book" style="margin-top:16px;" onclick="goToConfirm()">Lanjut →</button>
+            </div>
+
+            <!-- PANEL 3: Konfirmasi -->
+            <div class="mockup-panel" id="panel-3">
+              <p style="font-size:12px;color:var(--gray-400);margin-bottom:6px;font-weight:600;">KONFIRMASI BOOKING</p>
+              <div class="confirm-card">
+                <div class="confirm-row"><span class="key">Pasien</span><span class="val" id="confirmPatientName" style="color:var(--blue-600);">—</span></div>
+                <div class="confirm-row"><span class="key">Klinik</span><span class="val" id="confirmKlinik">Klinik Sehat Bersama</span></div>
+                <div class="confirm-row"><span class="key">Dokter</span><span class="val" id="confirmDocName">Dr. Siti Rahayu</span></div>
+                <div class="confirm-row"><span class="key">Spesialisasi</span><span class="val" id="confirmSpec">Umum</span></div>
+                <div class="confirm-row"><span class="key">Tanggal</span><span class="val" id="confirmDate">—</span></div>
+                <div class="confirm-row"><span class="key">Jam</span><span class="val" id="confirmTime">—</span></div>
+                <div class="confirm-row"><span class="key">No. Antrian</span><span class="val" id="confirmQueueNum">A-12</span></div>
+              </div>
+              <div id="waitFeedback" style="display:none;margin-top:10px;background:#F0FDF9;border:1px solid #BBF7D0;border-radius:8px;padding:12px 14px;">
+                <div style="font-size:13px;font-weight:700;color:#166534;margin-bottom:2px;">⏱ Estimasi waktu tunggu</div>
+                <div id="waitFeedbackText" style="font-size:12px;color:#15803D;"></div>
+              </div>
+              <button class="btn-book" id="confirmBtn" onclick="confirmBooking()">✓ Konfirmasi Booking</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARA KERJA -->
+<section class="how" id="cara-kerja">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;">
+      <p class="section-label">Alur Penggunaan</p>
+      <h2 class="section-title">Cara Kerja <span>MedQueue</span></h2>
+      <p class="section-desc" style="margin:12px auto 0;">Hanya empat langkah sederhana untuk mendapatkan pelayanan klinik yang lebih nyaman dan efisien.</p>
+    </div>
+    <div class="steps-row">
+      <div class="step-item reveal">
+        <div class="step-circle">1</div>
+        <h4>Daftar & Login</h4>
+        <p>Buat akun pasien dengan data diri dan nomor identitas untuk akses penuh ke platform.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-circle" style="background:var(--teal-400);">2</div>
+        <h4>Pilih Dokter & Waktu</h4>
+        <p>Temukan dokter yang tersedia sesuai kebutuhan dan pilih slot waktu yang paling nyaman.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-circle">3</div>
+        <h4>Pantau Antrian</h4>
+        <p>Terima nomor antrian digital dan pantau posisi secara real-time dari mana saja.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-circle" style="background:var(--teal-400);">4</div>
+        <h4>Hadir Tepat Waktu</h4>
+        <p>Datang ke klinik hanya saat giliran mendekat — hemat waktu dan tenaga.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE MONITOR -->
+<section class="monitor-section" id="monitor">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Real-Time Queue</p>
+      <h2 class="section-title">Pantau Antrian <span style="color:var(--teal-400);">Secara Langsung</span></h2>
+      <p class="section-desc">Informasi antrian diperbarui secara otomatis setiap saat agar pasien selalu mengetahui posisi mereka.</p>
+    </div>
+    <div class="monitor-layout">
+      <div class="monitor-points reveal">
+        <div class="monitor-point">
+          <div class="monitor-point-icon">🔔</div>
+          <div>
+            <h4>Notifikasi Otomatis</h4>
+            <p>Sistem mengirim pemberitahuan push saat antrian Anda tersisa 2 nomor lagi.</p>
+          </div>
+        </div>
+        <div class="monitor-point">
+          <div class="monitor-point-icon">⏱️</div>
+          <div>
+            <h4>Estimasi Waktu Akurat</h4>
+            <p>Algoritma cerdas menghitung estimasi waktu tunggu berdasarkan rata-rata konsultasi historis.</p>
+          </div>
+        </div>
+        <div class="monitor-point">
+          <div class="monitor-point-icon">📱</div>
+          <div>
+            <h4>Multi-Device Access</h4>
+            <p>Akses informasi antrian dari smartphone, tablet, atau komputer secara bersamaan.</p>
+          </div>
+        </div>
+        <div class="monitor-point">
+          <div class="monitor-point-icon">🔄</div>
+          <div>
+            <h4>Update Otomatis</h4>
+            <p>Tidak perlu refresh manual — status antrian diperbarui otomatis setiap saat secara langsung.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="monitor-widget">
+          <div class="monitor-widget-header">
+            <h3>Live Queue — <span id="monitorDocLabel">Dr. Siti Rahayu</span></h3>
+            <div class="live-indicator"><div class="live-indicator-dot"></div> Live</div>
+          </div>
+          <div class="current-serving">
+            <div class="cs-label">Sedang Dilayani</div>
+            <div class="cs-num" id="liveCurrentNum">A-05</div>
+            <div class="cs-name" id="liveCurrentName">Ahmad Fauzi</div>
+          </div>
+          <div class="waiting-list" id="liveWaitingList">
+            <div class="waiting-item">
+              <div class="w-num">A-06</div>
+              <div class="w-info">
+                <div class="w-name">Budi Kurniawan</div>
+                <div class="w-doc">Umum</div>
+              </div>
+              <div class="w-time">~8 mnt</div>
+            </div>
+            <div class="waiting-item">
+              <div class="w-num">A-07</div>
+              <div class="w-info">
+                <div class="w-name">Gerald Young</div>
+                <div class="w-doc">Umum</div>
+              </div>
+              <div class="w-time">~18 mnt</div>
+            </div>
+            <div class="waiting-item">
+              <div class="w-num">A-08</div>
+              <div class="w-info">
+                <div class="w-name">Dewi Ratnasari</div>
+                <div class="w-doc">Umum</div>
+              </div>
+              <div class="w-time">~28 mnt</div>
+            </div>
+          </div>
+          <div class="progress-bar-row">
+            <div class="pb-label">
+              <span>Kapasitas ruang tunggu</span>
+              <span id="capText">3 / 15</span>
+            </div>
+            <div class="pb-track">
+              <div class="pb-fill" id="capBar" style="width:20%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TENTANG / TIM -->
+<section class="about-section" id="tentang">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;">
+      <p class="section-label">Kelompok 3 — Software Engineering LK01</p>
+      <h2 class="section-title">Tim di Balik <span>MedQueue</span></h2>
+      <p class="section-desc" style="margin:12px auto 0;">Mahasiswa Ilmu Komputer Bina Nusantara University yang berkolaborasi membangun solusi digital untuk layanan kesehatan.</p>
+    </div>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-avatar" style="background:#EFF6FF;color:var(--blue-600);">AM</div>
+        <h4>Adrian Marques</h4>
+        <div class="nim">2802429440</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-avatar" style="background:#F0FDF9;color:var(--teal-500);">GY</div>
+        <h4>Gerald Young</h4>
+        <div class="nim">2802426155</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-avatar" style="background:#FFF7ED;color:#9A3412;">MAB</div>
+        <h4>Mohamad Alfaz Bbhuiyan</h4>
+        <div class="nim">2802466764</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-avatar" style="background:#F5F3FF;color:#6D28D9;">TKW</div>
+        <h4>Thomson Keinnencaro Winata</h4>
+        <div class="nim">2802426174</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-avatar" style="background:#FFF1F2;color:#BE123C;">JR</div>
+        <h4>Jonathan Rafael</h4>
+        <div class="nim">2802428854</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Siap Tingkatkan Kualitas Layanan Klinik Anda?</h2>
+  <p>Bergabunglah dengan MedQueue dan wujudkan sistem antrian klinik yang lebih modern, efisien, dan nyaman untuk semua.</p>
+  <a href="#solusi" class="cta-btn">Mulai Gunakan MedQueue</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="nav-logo-icon" style="width:32px;height:32px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+      </svg>
+    </div>
+    MedQueue
+  </div>
+  <p>Kelompok 3 · Software Engineering LK01 · Bina Nusantara University</p>
+</footer>
+
+<script>
+  /* ── LOGIN SYSTEM ── */
+  const USERS = {
+    'Adrian':   { password: 'pass123', fullName: 'Adrian Marques',             initials: 'AM' },
+    'Gerald':   { password: 'pass123', fullName: 'Gerald Young',               initials: 'GY' },
+    'Jonathan': { password: 'pass123', fullName: 'Jonathan Rafael',            initials: 'JR' },
+    'Thomson':  { password: 'pass123', fullName: 'Thomson Keinnencaro Winata', initials: 'TKW' },
+    'Alfaz':    { password: 'pass123', fullName: 'Mohamad Alfaz Bhuiyan',      initials: 'MAB' },
+  };
+
+  let currentUser = null;
+  let userBooked = false;
+  let userQueueNum = 'A-12';
+
+  // Booking state
+  let selectedDoc = { name: 'Dr. Siti Rahayu', spec: 'Umum' };
+  let selectedDate = null;
+  let selectedTime = null;
+
+  function fillLogin(user, pass) {
+    document.getElementById('loginUsername').value = user;
+    document.getElementById('loginPassword').value = pass;
+    document.getElementById('loginUsername').focus();
+  }
+
+  function doLogin() {
+    const uInput = document.getElementById('loginUsername').value.trim();
+    const pInput = document.getElementById('loginPassword').value;
+    const err = document.getElementById('loginError');
+    err.classList.remove('show');
+
+    const user = USERS[uInput];
+    if (user && user.password === pInput) {
+      currentUser = { username: uInput, ...user };
+      document.getElementById('loginPage').classList.add('hidden');
+      applyUserState();
+    } else {
+      err.classList.add('show');
+      document.getElementById('loginUsername').classList.add('error');
+      document.getElementById('loginPassword').classList.add('error');
+      setTimeout(() => {
+        document.getElementById('loginUsername').classList.remove('error');
+        document.getElementById('loginPassword').classList.remove('error');
+      }, 1000);
+    }
+  }
+
+  function doLogout() {
+    currentUser = null;
+    userBooked = false;
+    document.getElementById('loginPage').classList.remove('hidden');
+    document.getElementById('userChip').classList.remove('visible');
+    document.getElementById('navCta').style.display = '';
+    document.getElementById('loginUsername').value = '';
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginError').classList.remove('show');
+    // reset confirm panel
+    document.getElementById('confirmPatientName').textContent = '—';
+    document.getElementById('confirmBtn').textContent = '✓ Konfirmasi Booking';
+    document.getElementById('confirmBtn').style.background = '';
+    document.getElementById('confirmBtn').style.pointerEvents = '';
+    document.getElementById('waitFeedback').style.display = 'none';
+    // reset live queue
+    renderInitialQueue();
+    // reset booking state
+    selectedDoc = { name: 'Dr. Siti Rahayu', spec: 'Umum' };
+    selectedDate = null;
+    selectedTime = null;
+    userQueueNum = 'A-12';
+    switchTab(0);
+  }
+
+  function applyUserState() {
+    if (!currentUser) return;
+    document.getElementById('userChipAvatar').textContent = currentUser.initials;
+    document.getElementById('userChipName').textContent = currentUser.fullName;
+    document.getElementById('userChip').classList.add('visible');
+    document.getElementById('navCta').style.display = 'none';
+    document.getElementById('confirmPatientName').innerHTML = '<strong>' + currentUser.fullName + '</strong>';
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !document.getElementById('loginPage').classList.contains('hidden')) {
+      doLogin();
+    }
+  });
+
+  /* ── BOOKING FLOW ── */
+  function switchTab(idx) {
+    document.querySelectorAll('.step-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+    document.querySelectorAll('.mockup-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    if (idx === 3 && currentUser) {
+      document.getElementById('confirmPatientName').innerHTML = '<strong>' + currentUser.fullName + '</strong>';
+    }
+  }
+
+  function selectDoc(el) {
+    document.querySelectorAll('.doc-card').forEach(d => d.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDoc = { name: el.dataset.name, spec: el.dataset.spec };
+    // Switch live queue monitor to show the selected doctor's queue immediately
+    switchLiveQueueDoctor(selectedDoc.name);
+    // Reassign queue number based on selected doctor
+    assignUserQueueNum();
+  }
+
+  function goToSchedule() {
+    // Update schedule header label
+    document.getElementById('scheduleDocLabel').textContent = selectedDoc.name;
+    // Build date grid (today + next 7 days)
+    buildDateGrid();
+    // Build time grid
+    buildTimeGrid();
+    switchTab(2);
+  }
+
+  const DAY_NAMES = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const MONTH_NAMES = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+
+  function buildDateGrid() {
+    const grid = document.getElementById('dateGrid');
+    grid.innerHTML = '';
+    const today = new Date();
+    for (let i = 0; i < 8; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const dayName = DAY_NAMES[d.getDay()];
+      const dateLabel = d.getDate() + ' ' + MONTH_NAMES[d.getMonth()];
+      const btn = document.createElement('div');
+      btn.className = 'date-btn' + (i === 0 ? ' selected' : '');
+      btn.innerHTML = `<span class="db-day">${dayName}</span>${dateLabel}`;
+      btn.dataset.date = formatDateFull(d);
+      if (i === 0 && !selectedDate) selectedDate = btn.dataset.date;
+      btn.onclick = () => selectDateBtn(btn);
+      grid.appendChild(btn);
+    }
+    if (!selectedDate) selectedDate = document.querySelector('.date-btn.selected')?.dataset.date;
+  }
+
+  function formatDateFull(d) {
+    return DAY_NAMES[d.getDay()] + ', ' + d.getDate() + ' ' + MONTH_NAMES[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function selectDateBtn(el) {
+    document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDate = el.dataset.date;
+  }
+
+  const ALL_TIMES = ['08:00','08:30','09:00','09:30','10:00','10:30','13:00','13:30','14:00','14:30','15:00','15:30'];
+  const FULL_TIMES = ['08:00','08:30','13:30']; // slots that are already full
+
+  function buildTimeGrid() {
+    const grid = document.getElementById('timeGrid');
+    grid.innerHTML = '';
+    selectedTime = null;
+    ALL_TIMES.forEach((t, i) => {
+      const isFull = FULL_TIMES.includes(t);
+      const btn = document.createElement('div');
+      btn.className = 'time-btn' + (isFull ? ' full' : '');
+      btn.textContent = t;
+      if (!isFull) {
+        btn.onclick = () => selectTime(btn);
+        if (t === '09:00' && !selectedTime) {
+          btn.classList.add('selected');
+          selectedTime = t;
+        }
+      }
+      grid.appendChild(btn);
+    });
+  }
+
+  function selectTime(el) {
+    if (el.classList.contains('full')) return;
+    document.querySelectorAll('.time-btn').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedTime = el.textContent;
+  }
+
+  function goToConfirm() {
+    const selDate = document.querySelector('.date-btn.selected');
+    const selTime = document.querySelector('.time-btn.selected');
+    if (!selDate) { alert('Silakan pilih tanggal terlebih dahulu.'); return; }
+    if (!selTime) { alert('Silakan pilih jam terlebih dahulu.'); return; }
+    selectedDate = selDate.dataset.date;
+    selectedTime = selTime.textContent;
+
+    // Assign queue number based on selected doctor
+    assignUserQueueNum();
+
+    // Fill confirmation card
+    document.getElementById('confirmDocName').textContent = selectedDoc.name;
+    document.getElementById('confirmSpec').textContent = selectedDoc.spec;
+    document.getElementById('confirmDate').textContent = selectedDate;
+    document.getElementById('confirmTime').textContent = selectedTime + ' WIB';
+    document.getElementById('confirmQueueNum').textContent = userQueueNum;
+    if (currentUser) {
+      document.getElementById('confirmPatientName').innerHTML = '<strong>' + currentUser.fullName + '</strong>';
+    }
+    // Update live queue monitor to reflect booked doctor
+    switchLiveQueueDoctor(selectedDoc.name);
+
+    // Hide wait feedback until confirmed
+    document.getElementById('waitFeedback').style.display = 'none';
+    document.getElementById('confirmBtn').textContent = '✓ Konfirmasi Booking';
+    document.getElementById('confirmBtn').style.background = '';
+    document.getElementById('confirmBtn').style.pointerEvents = '';
+
+    switchTab(3);
+  }
+
+  function confirmBooking() {
+    const btn = document.getElementById('confirmBtn');
+    btn.textContent = '✓ Booking Dikonfirmasi!';
+    btn.style.background = 'var(--teal-400)';
+    btn.style.pointerEvents = 'none';
+    userBooked = true;
+    notifNextUpFired = false;
+    notifTurnFired   = false;
+
+    // Estimate wait time based on queue position in the selected doctor's queue
+    const q = DOCTOR_QUEUES[selectedDoc.name];
+    const idx = doctorIdx[selectedDoc.name];
+    const userNum = parseInt(userQueueNum.split('-')[1]);
+    const servingNum = parseInt(q.patients[idx].num.split('-')[1]);
+    const aheadCount = Math.max(0, userNum - servingNum - 1);
+    const estimateMnt = aheadCount * 10; // 10 menit per antrian
+
+    const estimateStr = estimateMnt < 60 ? estimateMnt + ' menit' :
+      Math.floor(estimateMnt/60) + ' jam ' + (estimateMnt%60 > 0 ? (estimateMnt%60) + ' menit' : '');
+
+    // Show wait feedback
+    const wf = document.getElementById('waitFeedback');
+    document.getElementById('waitFeedbackText').textContent =
+      'Anda berada di posisi ke-' + (aheadCount + 1) + ' dalam antrian. ' +
+      'Estimasi menunggu sekitar ' + estimateStr + ' sebelum dipanggil.';
+    wf.style.display = 'block';
+
+    // Toast notification
+    const userName = currentUser ? currentUser.fullName : 'Anda';
+    document.getElementById('toastMessage').textContent =
+      'Halo ' + userName + '! Nomor antrian Anda telah ditetapkan. Pantau posisi di Live Queue.';
+    document.getElementById('toastQueueNum').textContent = userQueueNum;
+    const toast = document.getElementById('bookingToast');
+    toast.classList.add('show');
+
+    // Inject into live queue
+    setTimeout(() => injectUserIntoLiveQueue(), 400);
+    setTimeout(() => { toast.classList.remove('show'); }, 5000);
+
+    // Show reminder notif segera setelah booking
+    document.getElementById('notifReminderMsg').textContent =
+      'Nomor antrian ' + userQueueNum + ' untuk ' + selectedDoc.name +
+      '. Estimasi tunggu ±' + estimateStr + '. Pantau posisi di Live Queue.';
+    setTimeout(() => showNotif('notifReminderToast', 8000), 1200);
+  }
+
+  /* ── QUEUE NOTIFICATIONS ── */
+  function closeNotif(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  function showNotif(id, duration) {
+    const el = document.getElementById(id);
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), duration || 8000);
+  }
+
+  // Flags agar notif tidak muncul berkali-kali
+  let notifNextUpFired = false;
+  let notifTurnFired = false;
+
+  /**
+   * Dipanggil setiap kali advanceQueue() berjalan.
+   * Cek posisi antrian user relatif ke nomor yang sedang dilayani.
+   *  - selisih 1 (antrian tepat di depan user) → notif "Sebentar Lagi"
+   *  - selisih 0 (nomor user sedang dilayani)  → notif "Giliran Anda"
+   */
+  function checkLiveQueueNotifications() {
+    if (!userBooked || !currentUser || !selectedDoc) return;
+
+    const docName = selectedDoc.name;
+    const q = DOCTOR_QUEUES[docName];
+    if (!q) return;
+
+    const idx = doctorIdx[docName];
+    const servingNum = parseInt(q.patients[idx].num.split('-')[1]);
+    const userNum    = parseInt(userQueueNum.split('-')[1]);
+    const gap = userNum - servingNum; // berapa antrian lagi sebelum giliran user
+
+    // gap == 1  → antrian tepat sebelum user sedang dilayani
+    if (gap === 1 && !notifNextUpFired) {
+      notifNextUpFired = true;
+      document.getElementById('notifNextUpMsg').textContent =
+        'Nomor ' + q.patients[idx].num + ' sedang dilayani oleh ' + docName +
+        '. Nomor Anda (' + userQueueNum + ') adalah berikutnya — segera bersiap!';
+      showNotif('notifNextUpToast', 12000);
+    }
+
+    // gap == 0  → nomor user sekarang yang dipanggil
+    if (gap === 0 && !notifTurnFired) {
+      notifTurnFired = true;
+      closeNotif('notifNextUpToast'); // tutup notif "sebentar lagi" jika masih terbuka
+      document.getElementById('notifTurnMsg').textContent =
+        'Nomor antrian ' + userQueueNum + ' dipanggil untuk ' + docName +
+        '. Segera menuju ruang periksa!';
+      showNotif('notifTurnToast', 15000);
+      triggerUserTurn();
+    }
+  }
+
+  function triggerUserTurn() {
+    if (!currentUser || !userBooked || !selectedDoc) return;
+    const q = DOCTOR_QUEUES[selectedDoc.name];
+    const idx = doctorIdx[selectedDoc.name];
+    // Force user's queue number as currently serving
+    document.getElementById('liveCurrentNum').textContent = userQueueNum;
+    document.getElementById('liveCurrentName').textContent = currentUser.fullName;
+    // Remove user from waiting list and show remaining queue
+    const waiting = q.patients.filter(p => p.name !== currentUser.fullName).slice(idx + 1, idx + 4);
+    renderWaitingList(waiting, null, q.spec);
+  }
+
+  /* ── SCROLL REVEAL ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), (i % 4) * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+
+  /* ── COUNT-UP STATS ── */
+  function countUp(el, target, suffix, duration) {
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start = Math.min(start + step, target);
+      el.textContent = Math.floor(start);
+      if (start >= target) clearInterval(timer);
+    }, 16);
+  }
+
+  const statsObs = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      countUp(document.getElementById('cnt1'), 65, '%', 1200);
+      countUp(document.getElementById('cnt2'), 50, '+', 1400);
+      countUp(document.getElementById('cnt3'), 10, 'k', 1600);
+      countUp(document.getElementById('cnt4'), 24, '/7', 800);
+      statsObs.disconnect();
+    }
+  });
+  statsObs.observe(document.querySelector('.stats-strip'));
+
+  /* ── LIVE QUEUE SIMULATION ── */
+
+  // Per-doctor queue data — prefix matches each doctor's queue letter
+  const DOCTOR_QUEUES = {
+    'Dr. Siti Rahayu': {
+      spec: 'Umum', prefix: 'A',
+      patients: [
+        { name: 'Ahmad Fauzi',       num: 'A-05' },
+        { name: 'Budi Kurniawan',    num: 'A-06' },
+        { name: 'Gerald Young',      num: 'A-07' },
+        { name: 'Dewi Ratnasari',    num: 'A-08' },
+        { name: 'Eko Prasetyo',      num: 'A-09' },
+        { name: 'Fitri Handayani',   num: 'A-10' },
+        { name: 'Gunawan Putra',     num: 'A-11' },
+        { name: 'Hani Setiawati',    num: 'A-12' },
+        { name: 'Ivan Nugroho',      num: 'A-13' },
+        { name: 'Julia Permata',     num: 'A-14' },
+        { name: 'Kurnia Saputra',    num: 'A-15' },
+        { name: 'Lia Anggraini',     num: 'A-16' },
+        { name: 'Mawan Prasetya',    num: 'A-17' },
+        { name: 'Nina Oktavia',      num: 'A-18' },
+        { name: 'Okta Wibowo',       num: 'A-19' },
+      ]
+    },
+    'Dr. Ahmad Rizky': {
+      spec: 'Gigi', prefix: 'B',
+      patients: [
+        { name: 'Hendra Wijaya',     num: 'B-03' },
+        { name: 'Indah Lestari',     num: 'B-04' },
+        { name: 'Joko Susanto',      num: 'B-05' },
+        { name: 'Kartika Putri',     num: 'B-06' },
+        { name: 'Luki Pranata',      num: 'B-07' },
+        { name: 'Mega Sari',         num: 'B-08' },
+        { name: 'Noval Hidayat',     num: 'B-09' },
+        { name: 'Ocha Ramadhani',    num: 'B-10' },
+        { name: 'Pandu Wijaksono',   num: 'B-11' },
+        { name: 'Qori Fatimah',      num: 'B-12' },
+        { name: 'Rendi Kurniawan',   num: 'B-13' },
+        { name: 'Sinta Dewi',        num: 'B-14' },
+        { name: 'Taufik Hidayat',    num: 'B-15' },
+      ]
+    },
+    'Dr. Maya Dewi': {
+      spec: 'Anak', prefix: 'C',
+      patients: [
+        { name: 'Nanda Permata',     num: 'C-02' },
+        { name: 'Oscar Pratama',     num: 'C-03' },
+        { name: 'Putri Anggraini',   num: 'C-04' },
+        { name: 'Rizal Hakim',       num: 'C-05' },
+        { name: 'Sari Utami',        num: 'C-06' },
+        { name: 'Teguh Santoso',     num: 'C-07' },
+        { name: 'Ulfa Nadiah',       num: 'C-08' },
+        { name: 'Vera Kusuma',       num: 'C-09' },
+        { name: 'Wahid Pratama',     num: 'C-10' },
+        { name: 'Xena Maharani',     num: 'C-11' },
+        { name: 'Yoga Firmansyah',   num: 'C-12' },
+        { name: 'Zara Amelia',       num: 'C-13' },
+      ]
+    },
+    'Dr. Budi Santoso': {
+      spec: 'Kulit', prefix: 'D',
+      patients: [
+        { name: 'Toni Wahyudi',      num: 'D-04' },
+        { name: 'Umi Kalsum',        num: 'D-05' },
+        { name: 'Vina Kurnia',       num: 'D-06' },
+        { name: 'Wahyu Setiawan',    num: 'D-07' },
+        { name: 'Xenia Rahayu',      num: 'D-08' },
+        { name: 'Yudi Santoso',      num: 'D-09' },
+        { name: 'Zahra Fauziah',     num: 'D-10' },
+        { name: 'Arman Firdaus',     num: 'D-11' },
+        { name: 'Bella Safitri',     num: 'D-12' },
+        { name: 'Candra Mulyadi',    num: 'D-13' },
+        { name: 'Dini Rahayu',       num: 'D-14' },
+        { name: 'Erwin Suhendra',    num: 'D-15' },
+        { name: 'Farida Hanum',      num: 'D-16' },
+      ]
+    }
+  };
+
+  // Track per-doctor current serving index separately
+  const doctorIdx = {
+    'Dr. Siti Rahayu': 0,
+    'Dr. Ahmad Rizky':  0,
+    'Dr. Maya Dewi':    0,
+    'Dr. Budi Santoso': 0,
+  };
+
+  // Active doctor for live queue display (starts as Dr. Siti Rahayu)
+  let activeQueueDoctor = 'Dr. Siti Rahayu';
+
+  // Shorthand getters for the currently displayed queue
+  function getActiveQueue() { return DOCTOR_QUEUES[activeQueueDoctor]; }
+  function getActiveIdx()   { return doctorIdx[activeQueueDoctor]; }
+
+  // Assign user queue number based on selected doctor prefix
+  function assignUserQueueNum() {
+    if (!selectedDoc) return;
+    const q = DOCTOR_QUEUES[selectedDoc.name];
+    if (!q) return;
+    const lastNum = parseInt(q.patients[q.patients.length - 1].num.split('-')[1]);
+    userQueueNum = q.prefix + '-' + String(lastNum + 1).padStart(2, '0');
+    document.getElementById('confirmQueueNum').textContent = userQueueNum;
+  }
+
+  function getEstimateMnt(position) { return position * 10; }
+
+  function formatEstimate(mnt) {
+    if (mnt < 60) return '~' + mnt + ' mnt';
+    const h = Math.floor(mnt / 60);
+    const m = mnt % 60;
+    return '~' + h + 'j ' + (m > 0 ? m + 'mnt' : '');
+  }
+
+  function renderWaitingList(waiting, highlightName, spec) {
+    const wl = document.getElementById('liveWaitingList');
+    const docSpec = spec || (selectedDoc ? selectedDoc.spec : 'Umum');
+    wl.innerHTML = waiting.map((p, i) => {
+      const isUser = highlightName && p.name === highlightName;
+      const estimateMnt = getEstimateMnt(i + 1);
+      const nameHtml = isUser
+        ? '<strong style="font-weight:900;font-size:14px;">' + p.name + '</strong>'
+        : p.name;
+      const userLabel = isUser
+        ? ' <span style="font-size:10px;background:#16A34A;color:#fff;border-radius:100px;padding:1px 7px;font-weight:700;margin-left:4px;">Anda</span>'
+        : '';
+      return `
+        <div class="waiting-item incoming${isUser ? ' user-slot' : ''}">
+          <div class="w-num">${p.num}</div>
+          <div class="w-info">
+            <div class="w-name">${nameHtml}${userLabel}</div>
+            <div class="w-doc">${docSpec}</div>
+          </div>
+          <div class="w-time">${formatEstimate(estimateMnt)}</div>
+        </div>`;
+    }).join('');
+  }
+
+  // Switch the Live Queue monitor to show a specific doctor's queue
+  function switchLiveQueueDoctor(docName) {
+    const q = DOCTOR_QUEUES[docName];
+    if (!q) return;
+    activeQueueDoctor = docName;
+    const idx = doctorIdx[docName];
+    const serving = q.patients[idx];
+    document.getElementById('liveCurrentNum').textContent = serving.num;
+    document.getElementById('liveCurrentName').textContent = serving.name;
+    document.getElementById('monitorDocLabel').textContent = docName;
+
+    const waiting = q.patients.slice(idx + 1, idx + 9);
+    const highlightName = userBooked && currentUser && selectedDoc && selectedDoc.name === docName
+      ? currentUser.fullName : null;
+    renderWaitingList(waiting, highlightName, q.spec);
+
+    const totalWaiting = Math.max(0, q.patients.length - idx - 1);
+    document.getElementById('capText').textContent = totalWaiting + ' / 15';
+    document.getElementById('capBar').style.width = Math.min(100, Math.round((totalWaiting / 15) * 100)) + '%';
+  }
+
+  function renderInitialQueue() {
+    switchLiveQueueDoctor('Dr. Siti Rahayu');
+  }
+
+  function injectUserIntoLiveQueue() {
+    if (!currentUser || !selectedDoc) return;
+    const docName = selectedDoc.name;
+    const q = DOCTOR_QUEUES[docName];
+    if (!q) return;
+
+    // Remove previous user entry if any (e.g. re-booking)
+    const existingIdx = q.patients.findIndex(p => p.name === currentUser.fullName);
+    if (existingIdx !== -1) q.patients.splice(existingIdx, 1);
+
+    // Push user at the end of the doctor's queue
+    q.patients.push({ name: currentUser.fullName, num: userQueueNum });
+
+    // Switch live monitor to the booked doctor
+    activeQueueDoctor = docName;
+    switchLiveQueueDoctor(docName);
+  }
+
+  function advanceQueue() {
+    // Advance each doctor's queue forward only — never loop back
+    Object.keys(DOCTOR_QUEUES).forEach(docName => {
+      const q = DOCTOR_QUEUES[docName];
+      const maxIdx = q.patients.length - 1;
+      if (doctorIdx[docName] < maxIdx) {
+        doctorIdx[docName]++;
+      }
+    });
+
+    // Re-render whichever doctor is currently displayed
+    const q = getActiveQueue();
+    const idx = getActiveIdx();
+    const serving = q.patients[idx];
+    document.getElementById('liveCurrentNum').textContent = serving.num;
+    document.getElementById('liveCurrentName').textContent = serving.name;
+
+    const waiting = q.patients.slice(idx + 1, idx + 9);
+    const highlightName = userBooked && currentUser && selectedDoc && selectedDoc.name === activeQueueDoctor
+      ? currentUser.fullName : null;
+    renderWaitingList(waiting, highlightName, q.spec);
+
+    const totalWaiting = Math.max(0, q.patients.length - idx - 1);
+    document.getElementById('capText').textContent = totalWaiting + ' / 15';
+    document.getElementById('capBar').style.width = Math.min(100, Math.round((totalWaiting / 15) * 100)) + '%';
+
+    document.getElementById('heroNowServing').textContent = serving.num;
+    // heroAhead = antrian di depan user (atau sisa antrian jika belum booking)
+    if (userBooked && selectedDoc && selectedDoc.name === activeQueueDoctor) {
+      const userNum    = parseInt(userQueueNum.split('-')[1]);
+      const servingNum = parseInt(serving.num.split('-')[1]);
+      document.getElementById('heroAhead').textContent = Math.max(0, userNum - servingNum - 1);
+    } else {
+      document.getElementById('heroAhead').textContent = Math.max(0, q.patients.length - idx - 2);
+    }
+
+    // Check if user's queue is approaching or is now being served
+    checkLiveQueueNotifications();
+  }
+
+  renderInitialQueue();
+  setInterval(advanceQueue, 5000);
+
+  /* ── KLINIK FILTER ── */
+  function filterKlinik(tag, btn) {
+    // Update active button
+    document.querySelectorAll('.klinik-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Show/hide cards
+    document.querySelectorAll('#klinikGrid .klinik-card').forEach(card => {
+      const tags = card.dataset.tags || '';
+      if (tag === 'semua' || tags.includes(tag)) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  }
+
+  /* ── KLINIK MINI SELECT (dalam booking mockup) ── */
+  let selectedKlinikName = 'Klinik Sehat Bersama';
+
+  function selectKlinik(el) {
+    document.querySelectorAll('.klinik-mini-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedKlinikName = el.dataset.klinik;
+    document.getElementById('bookingKlinikLabel').textContent = selectedKlinikName;
+    document.getElementById('confirmKlinik').textContent = selectedKlinikName;
+  }
+
+  /* ── TOMBOL "DAFTAR ANTRIAN" dari section klinik ── */
+  function pilihKlinikDariSection(namaKlinik, btnEl) {
+    // Jika belum login, scroll ke solusi dan buka booking mockup
+    if (!currentUser) {
+      showLoginPromptToast();
+      return;
+    }
+
+    // Update semua tombol — reset dulu, lalu tandai yang dipilih
+    document.querySelectorAll('.klinik-select-btn').forEach(b => {
+      b.classList.remove('selected-clinic');
+      b.innerHTML = '📋 Daftar Antrian';
+    });
+    btnEl.classList.add('selected-clinic');
+    btnEl.innerHTML = '✅ Dipilih';
+
+    // Sync ke booking mockup — pilih klinik yang sesuai di mini grid
+    selectedKlinikName = namaKlinik;
+    document.getElementById('bookingKlinikLabel').textContent = namaKlinik;
+    document.getElementById('confirmKlinik').textContent = namaKlinik;
+    document.querySelectorAll('.klinik-mini-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.klinik === namaKlinik);
+    });
+
+    // Scroll ke section solusi (booking mockup) dan buka di tab pertama
+    switchTab(0);
+    document.getElementById('solusi').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Tampilkan notif singkat
+    showKlinikPickedToast(namaKlinik);
+  }
+
+  /* ── TOMBOL "LANJUT" dari panel klinik ke panel dokter ── */
+  function goToDoctor() {
+    if (!selectedKlinikName) {
+      showAlertModal('Pilih Klinik', 'Silakan pilih klinik terlebih dahulu.');
+      return;
+    }
+    document.getElementById('bookingKlinikLabel').textContent = selectedKlinikName;
+    switchTab(1);
+  }
+
+  /* ── TOAST "Silakan Login" ── */
+  function showLoginPromptToast() {
+    const existing = document.getElementById('loginPromptToast');
+    if (existing) existing.remove();
+
+    const t = document.createElement('div');
+    t.id = 'loginPromptToast';
+    t.style.cssText = `
+      position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+      z-index:7000;background:#fff;border-radius:16px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.15);overflow:hidden;
+      animation:toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      min-width:320px;max-width:420px;
+    `;
+    t.innerHTML = `
+      <div style="height:4px;background:linear-gradient(90deg,#2563EB,#1D9E75)"></div>
+      <div style="padding:16px 20px;display:flex;align-items:center;gap:14px;">
+        <div style="width:40px;height:40px;background:#EFF6FF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🔐</div>
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#1E40AF;margin-bottom:3px;">Login Diperlukan</div>
+          <div style="font-size:13px;color:#475569;">Silakan masuk ke akun MedQueue Anda untuk mendaftar antrian.</div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  }
+
+  /* ── TOAST "Klinik dipilih" ── */
+  function showKlinikPickedToast(nama) {
+    const existing = document.getElementById('klinikPickedToast');
+    if (existing) existing.remove();
+
+    const t = document.createElement('div');
+    t.id = 'klinikPickedToast';
+    t.style.cssText = `
+      position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+      z-index:7000;background:#fff;border-radius:16px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.12);overflow:hidden;
+      animation:toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      min-width:320px;max-width:420px;
+    `;
+    t.innerHTML = `
+      <div style="height:4px;background:linear-gradient(90deg,#22C55E,#16A34A)"></div>
+      <div style="padding:16px 20px;display:flex;align-items:center;gap:14px;">
+        <div style="width:40px;height:40px;background:#DCFCE7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🏥</div>
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#166534;margin-bottom:3px;">Klinik Dipilih!</div>
+          <div style="font-size:13px;color:#475569;"><b>${nama}</b> telah dipilih. Lanjutkan pilih dokter &amp; jadwal di bawah.</div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  }
+
+  /* ── MODAL ALERT SEDERHANA ── */
+  function showAlertModal(title, msg) {
+    const existing = document.getElementById('alertModal');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'alertModal';
+    overlay.style.cssText = `
+      position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,0.4);
+      display:flex;align-items:center;justify-content:center;padding:20px;
+    `;
+    overlay.innerHTML = `
+      <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:100%;
+        box-shadow:0 32px 80px rgba(0,0,0,0.2);animation:loginFadeIn 0.3s ease;text-align:center;">
+        <div style="font-size:36px;margin-bottom:12px;">⚠️</div>
+        <div style="font-size:17px;font-weight:800;color:#0F172A;margin-bottom:8px;">${title}</div>
+        <div style="font-size:14px;color:#475569;margin-bottom:24px;line-height:1.6;">${msg}</div>
+        <button onclick="document.getElementById('alertModal').remove()"
+          style="background:#2563EB;color:#fff;border:none;padding:12px 32px;border-radius:8px;
+          font-size:14px;font-weight:700;cursor:pointer;width:100%;font-family:inherit;">
+          OK, Mengerti
+        </button>
+      </div>
+    `;
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+  }
+
+  /* ── DETAIL KLINIK MODAL ── */
+  const KLINIK_DETAIL = {
+    'Klinik Sehat Bersama': {
+      icon: '🏥', address: 'Jl. Kebon Jeruk No. 12, Jakarta Barat',
+      jam: 'Senin–Minggu, 00:00–24:00', telp: '(021) 555-0101',
+      dokter: ['Dr. Siti Rahayu (Umum)', 'Dr. Ahmad Rizky (Gigi)', 'Dr. Maya Dewi (Anak)', 'Dr. Budi Santoso (Kulit)'],
+      fasilitas: ['Poli Umum', 'Poli Gigi', 'Poli Anak', 'Poli Kulit', 'Apotek', 'Lab Dasar'],
+      rating: '4.8', antrian: '12 pasien hari ini'
+    },
+    'Klinik Mitra Husada': {
+      icon: '🦷', address: 'Jl. Sudirman No. 88, Jakarta Selatan',
+      jam: 'Senin–Sabtu, 08:00–20:00', telp: '(021) 555-0202',
+      dokter: ['Dr. Ahmad Rizky (Gigi)', 'Dr. Budi Santoso (Kulit)'],
+      fasilitas: ['Poli Gigi', 'Poli Kulit', 'Rontgen Gigi', 'Apotek'],
+      rating: '4.6', antrian: '8 pasien hari ini'
+    },
+    'Klinik Tumbuh Kembang': {
+      icon: '👶', address: 'Jl. Pramuka No. 45, Jakarta Timur',
+      jam: 'Senin–Sabtu, 07:00–21:00', telp: '(021) 555-0303',
+      dokter: ['Dr. Maya Dewi (Anak)', 'Dr. Siti Rahayu (Umum)', 'Dr. Rina Lestari (Anak)'],
+      fasilitas: ['Poli Anak', 'Poli Umum', 'Imunisasi', 'Konsultasi Gizi', 'Apotek'],
+      rating: '4.9', antrian: '18 pasien hari ini'
+    },
+    'Klinik Kulit & Estetika Plus': {
+      icon: '✨', address: 'Jl. Gatot Subroto No. 7, Jakarta Pusat',
+      jam: 'Senin–Minggu, 00:00–24:00', telp: '(021) 555-0404',
+      dokter: ['Dr. Budi Santoso (Kulit)', 'Dr. Rina Dermawan (Estetika)'],
+      fasilitas: ['Poli Kulit', 'Poli Umum', 'Perawatan Estetika', 'Laser Kulit', 'Apotek'],
+      rating: '4.7', antrian: '9 pasien hari ini'
+    },
+    'Klinik Harmoni Medika': {
+      icon: '🏨', address: 'Jl. Mangga Dua Raya No. 3, Jakarta Utara',
+      jam: 'Senin–Minggu, 00:00–24:00', telp: '(021) 555-0505',
+      dokter: ['Dr. Siti Rahayu (Umum)', 'Dr. Ahmad Rizky (Gigi)', 'Dr. Maya Dewi (Anak)', 'Dr. Budi Santoso (Kulit)', 'Dr. Hendra (Umum)'],
+      fasilitas: ['Poli Umum', 'Poli Gigi', 'Poli Anak', 'Poli Kulit', 'IGD 24 Jam', 'Apotek', 'Lab'],
+      rating: '4.5', antrian: '22 pasien hari ini'
+    },
+    'Klinik Bina Sehat': {
+      icon: '🌿', address: 'Jl. TB Simatupang No. 22, Jakarta Selatan',
+      jam: 'Senin–Jumat, 08:00–17:00, Sabtu 08:00–12:00', telp: '(021) 555-0606',
+      dokter: ['Dr. Maya Dewi (Anak)', 'Dr. Ahmad Rizky (Gigi)'],
+      fasilitas: ['Poli Anak', 'Poli Gigi', 'Konsultasi Tumbuh Kembang', 'Apotek'],
+      rating: '4.8', antrian: '6 pasien hari ini'
+    }
+  };
+
+  function lihatDetailKlinik(namaKlinik) {
+    const d = KLINIK_DETAIL[namaKlinik];
+    if (!d) return;
+
+    const existing = document.getElementById('klinikDetailModal');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'klinikDetailModal';
+    overlay.style.cssText = `
+      position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,0.5);
+      display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;
+    `;
+
+    const dokterList = d.dokter.map(doc => `<li style="padding:4px 0;font-size:13px;color:#475569;">👩‍⚕️ ${doc}</li>`).join('');
+    const fasilitasList = d.fasilitas.map(f => `<span style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;border-radius:100px;padding:3px 10px;font-size:11px;font-weight:700;">${f}</span>`).join(' ');
+
+    overlay.innerHTML = `
+      <div style="background:#fff;border-radius:24px;padding:0;max-width:480px;width:100%;
+        box-shadow:0 32px 80px rgba(0,0,0,0.25);animation:loginFadeIn 0.3s ease;overflow:hidden;">
+        <!-- Header -->
+        <div style="background:linear-gradient(135deg,#2563EB,#0C447C);padding:28px 28px 24px;position:relative;">
+          <button onclick="document.getElementById('klinikDetailModal').remove()"
+            style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.15);border:none;
+            color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;
+            display:flex;align-items:center;justify-content:center;">✕</button>
+          <div style="font-size:40px;margin-bottom:10px;">${d.icon}</div>
+          <div style="font-size:20px;font-weight:800;color:#fff;margin-bottom:4px;">${namaKlinik}</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.7);">📍 ${d.address}</div>
+          <div style="display:flex;gap:12px;margin-top:12px;">
+            <span style="background:rgba(255,255,255,0.15);color:#fff;border-radius:100px;padding:4px 12px;font-size:12px;font-weight:700;">⭐ ${d.rating}</span>
+            <span style="background:rgba(34,197,94,0.25);color:#4ADE80;border-radius:100px;padding:4px 12px;font-size:12px;font-weight:700;">🟢 ${d.antrian}</span>
+          </div>
+        </div>
+        <!-- Body -->
+        <div style="padding:24px 28px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+            <div style="background:#F8FAFC;border-radius:12px;padding:14px;">
+              <div style="font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">JAM OPERASIONAL</div>
+              <div style="font-size:13px;font-weight:600;color:#0F172A;">🕐 ${d.jam}</div>
+            </div>
+            <div style="background:#F8FAFC;border-radius:12px;padding:14px;">
+              <div style="font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">TELEPON</div>
+              <div style="font-size:13px;font-weight:600;color:#0F172A;">📞 ${d.telp}</div>
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">DOKTER TERSEDIA</div>
+            <ul style="list-style:none;padding:0;margin:0;">${dokterList}</ul>
+          </div>
+          <div style="margin-bottom:20px;">
+            <div style="font-size:12px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">FASILITAS</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${fasilitasList}</div>
+          </div>
+          <button onclick="
+            document.getElementById('klinikDetailModal').remove();
+            const btn = [...document.querySelectorAll('.klinik-select-btn')].find(b => b.closest('.klinik-card')?.querySelector('.klinik-name')?.textContent === '${namaKlinik.replace(/'/g,"\\'")}');
+            pilihKlinikDariSection('${namaKlinik.replace(/'/g,"\\'")}', btn || document.querySelector('.klinik-select-btn'));
+          " style="width:100%;background:#2563EB;color:#fff;border:none;padding:14px;border-radius:10px;
+            font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:background 0.2s;"
+            onmouseover="this.style.background='#185FA5'" onmouseout="this.style.background='#2563EB'">
+            📋 Daftar Antrian di Klinik Ini
+          </button>
+        </div>
+      </div>
+    `;
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+  }
+
+  // Tambahkan tombol "Detail" ke setiap klinik-card secara dinamis
+  document.querySelectorAll('#klinikGrid .klinik-card').forEach(card => {
+    const namaEl = card.querySelector('.klinik-name');
+    if (!namaEl) return;
+    const nama = namaEl.textContent.trim();
+    const meta = card.querySelector('.klinik-meta');
+    if (!meta) return;
+
+    // Tambahkan wrapper tombol
+    const btnWrapper = document.createElement('div');
+    btnWrapper.style.cssText = 'display:flex;gap:8px;margin-top:4px;';
+
+    // Tombol Detail
+    const detailBtn = document.createElement('button');
+    detailBtn.className = 'klinik-select-btn';
+    detailBtn.style.cssText = 'flex:0 0 auto;width:auto;padding:9px 14px;background:var(--gray-100);color:var(--gray-600);border-color:var(--gray-200);';
+    detailBtn.innerHTML = '🔍 Detail';
+    detailBtn.addEventListener('mouseover', () => { detailBtn.style.background = '#E2E8F0'; });
+    detailBtn.addEventListener('mouseout', () => { detailBtn.style.background = 'var(--gray-100)'; });
+    detailBtn.onclick = (e) => { e.stopPropagation(); lihatDetailKlinik(nama); };
+
+    // Ambil tombol daftar yang sudah ada
+    const daftarBtn = card.querySelector('.klinik-select-btn');
+    if (daftarBtn) {
+      const parent = daftarBtn.parentNode;
+      btnWrapper.appendChild(detailBtn);
+      btnWrapper.appendChild(daftarBtn);
+      parent.insertBefore(btnWrapper, daftarBtn.nextSibling);
+      // Jadikan daftar flex:1
+      daftarBtn.style.flex = '1';
+    }
+  });
+
+  /* ── CTA BUTTON: "Mulai Sekarang" dan "Mulai Gunakan MedQueue" ── */
+  document.querySelectorAll('.nav-cta, .cta-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      if (!currentUser) {
+        e.preventDefault();
+        // Scroll ke solusi tapi tampilkan hint scroll ke section booking
+        document.getElementById('solusi').scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  /* ── NAV LINK: Login support untuk klinik CTA ── */
+  // Pastikan enter di login juga bekerja
+  document.getElementById('loginPassword').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doLogin();
+  });
+  document.getElementById('loginUsername').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  /* ── DOCTOR SELECTOR SWITCH (Live Queue monitor tabs) ── */
+  // Tambahkan tab dokter ke bawah monitor widget
+  (function buildMonitorDocTabs() {
+    const widget = document.querySelector('.monitor-widget');
+    if (!widget) return;
+
+    const tabsDiv = document.createElement('div');
+    tabsDiv.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;';
+
+    Object.keys(DOCTOR_QUEUES).forEach((docName, i) => {
+      const q = DOCTOR_QUEUES[docName];
+      const btn = document.createElement('button');
+      btn.style.cssText = `
+        flex:1;min-width:80px;padding:7px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);
+        background:${i === 0 ? 'rgba(37,99,235,0.6)' : 'rgba(255,255,255,0.05)'};
+        color:${i === 0 ? '#fff' : 'rgba(255,255,255,0.5)'};
+        font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:inherit;
+      `;
+      btn.dataset.docName = docName;
+      btn.innerHTML = `${q.spec}<br><span style="font-size:10px;font-weight:500;opacity:0.75;">${docName.replace('Dr. ','Dr.')}</span>`;
+      btn.onclick = () => {
+        tabsDiv.querySelectorAll('button').forEach(b => {
+          b.style.background = 'rgba(255,255,255,0.05)';
+          b.style.color = 'rgba(255,255,255,0.5)';
+          b.style.borderColor = 'rgba(255,255,255,0.1)';
+        });
+        btn.style.background = 'rgba(37,99,235,0.6)';
+        btn.style.color = '#fff';
+        btn.style.borderColor = 'rgba(37,99,235,0.5)';
+        switchLiveQueueDoctor(docName);
+      };
+      tabsDiv.appendChild(btn);
+    });
+
+    widget.appendChild(tabsDiv);
+  })();
+</script>
+</body>
+</html>
