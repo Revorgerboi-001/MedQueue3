@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedQueue — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- ADMIN LOGIN -->
+<div id="adminLoginPage">
+  <div class="login-blob login-blob-1"></div>
+  <div class="login-blob login-blob-2"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <span class="login-logo-text">MedQueue</span>
+    </div>
+    <div class="login-badge-wrap">
+      <div class="login-admin-badge">🛡️ Admin Panel</div>
+    </div>
+    <h2 class="login-title">Masuk sebagai Admin</h2>
+    <p class="login-sub">Akses panel pengelolaan sistem MedQueue</p>
+
+    <div class="login-error" id="adminLoginError">Username atau password salah.</div>
+
+    <div class="login-field">
+      <label>Username Admin</label>
+      <input type="text" id="adminUser" placeholder="Masukkan username admin" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="adminPass" placeholder="Masukkan password" autocomplete="current-password">
+    </div>
+    <button class="login-btn" onclick="doAdminLogin()">Masuk ke Admin Panel</button>
+
+    <div class="login-hint">
+      <p>Demo admin:</p>
+      <span class="login-hint-acc" onclick="fillAdmin('admin','admin123')">admin / admin123</span>
+      <p style="margin-top:14px;"><a href="index.html" style="color:var(--blue-600);text-decoration:none;font-weight:600;">← Kembali ke Website Pasien</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN SHELL -->
+<div id="adminShell">
+
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="sidebar-logo-text">MedQueue</div>
+        <div class="sidebar-logo-badge">ADMIN</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Overview</div>
+      <button class="nav-item active" onclick="showPage('dashboard', this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+
+      <div class="nav-group-label">Antrian</div>
+      <button class="nav-item" onclick="showPage('antrian', this)">
+        <span class="nav-icon">🔢</span> Kelola Antrian
+        <span class="nav-badge" id="antrianBadge">12</span>
+      </button>
+      <button class="nav-item" onclick="showPage('booking', this)">
+        <span class="nav-icon">📅</span> Booking Masuk
+        <span class="nav-badge amber" id="bookingBadge">5</span>
+      </button>
+
+      <div class="nav-group-label">Manajemen</div>
+      <button class="nav-item" onclick="showPage('pasien', this)">
+        <span class="nav-icon">👥</span> Data Pasien
+      </button>
+      <button class="nav-item" onclick="showPage('dokter', this)">
+        <span class="nav-icon">👩‍⚕️</span> Dokter & Jadwal
+      </button>
+      <button class="nav-item" onclick="showPage('klinik', this)">
+        <span class="nav-icon">🏥</span> Klinik
+      </button>
+
+      <div class="nav-group-label">Laporan</div>
+      <button class="nav-item" onclick="showPage('laporan', this)">
+        <span class="nav-icon">📈</span> Laporan & Statistik
+      </button>
+
+      <div class="nav-group-label">Sistem</div>
+      <button class="nav-item" onclick="showPage('pengaturan', this)">
+        <span class="nav-icon">⚙️</span> Pengaturan
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar" id="sidebarAvatar">AD</div>
+        <div>
+          <div class="admin-name" id="sidebarName">Administrator</div>
+          <div class="admin-role">Super Admin</div>
+        </div>
+        <button class="logout-btn" onclick="doAdminLogout()" title="Keluar">⏻</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="topbar-title" id="topbarTitle">Dashboard</div>
+          <div class="topbar-subtitle" id="topbarTime"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <span>🔍</span>
+          <input type="text" id="globalSearchInput" placeholder="Cari pasien, antrian..." oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)">
+          <div class="topbar-search-results" id="globalSearchResults"></div>
+        </div>
+        <button class="notif-btn" onclick="showToast('🔔 3 notifikasi baru', 'blue')">
+          🔔
+          <span class="badge">3</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PAGE CONTENT -->
+    <div class="page-content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="page-section active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>Selamat Datang, Admin 👋</h1>
+            <p>Ringkasan aktivitas sistem MedQueue hari ini</p>
+          </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid reveal">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-label">Total Antrian Hari Ini</div>
+              <div class="stat-card-icon blue">🔢</div>
+            </div>
+            <div class="stat-card-value" id="statAntrian">47</div>
+            <div class="stat-card-change up">↑ +8 dari kemarin</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-label">Sudah Dilayani</div>
+              <div class="stat-card-icon green">✅</div>
+            </div>
+            <div class="stat-card-value" id="statDilayani">31</div>
+            <div class="stat-card-change up">↑ 66% completion rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-label">Rata-rata Tunggu</div>
+              <div class="stat-card-icon amber">⏱️</div>
+            </div>
+            <div class="stat-card-value" id="statWait">14<span style="font-size:18px;color:var(--gray-400)">m</span></div>
+            <div class="stat-card-change down">↓ -3m dari minggu lalu</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-label">Pasien Batal</div>
+              <div class="stat-card-icon red">❌</div>
+            </div>
+            <div class="stat-card-value" id="statBatal">3</div>
+            <div class="stat-card-change up" style="color:var(--teal-400)">↓ lebih rendah dari rata-rata</div>
+          </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+          <!-- Live Antrian -->
+          <div class="card reveal">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🟢 Antrian Live</div>
+                <div class="card-subtitle">Update real-time — <span style="color:var(--teal-400);font-weight:700;" id="liveWaitingCount">12 menunggu</span></div>
+              </div>
+              <button class="card-action-btn" onclick="navToAntrian()">Kelola →</button>
+            </div>
+            <div class="card-body" id="liveQueueList">
+              <!-- injected by JS -->
+            </div>
+          </div>
+
+          <!-- Aktivitas Terkini -->
+          <div class="card reveal">
+            <div class="card-header">
+              <div class="card-title">📋 Aktivitas Terkini</div>
+            </div>
+            <div class="card-body" id="activityFeedList">
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar Chart + Occupation -->
+        <div class="content-grid-3">
+          <div class="card reveal" style="grid-column: span 2;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📊 Volume Antrian Minggu Ini</div>
+                <div class="card-subtitle">Jumlah pasien per hari</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="bar-chart" id="barChart"></div>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="card-header">
+              <div class="card-title">👩‍⚕️ Beban Dokter</div>
+            </div>
+            <div class="card-body" id="bebanDokterList">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ANTRIAN ══ -->
+      <div class="page-section" id="page-antrian">
+        <div class="page-header">
+          <div>
+            <h1>Kelola Antrian</h1>
+            <p>Pantau dan kelola semua antrian pasien hari ini</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-search">
+            <span style="color:var(--gray-400)">🔍</span>
+            <input type="text" id="antrianSearch" placeholder="Cari nama pasien atau nomor antrian..." oninput="renderAntrian()">
+          </div>
+          <select class="filter-select" id="antrianFilterDokter" onchange="renderAntrian()">
+            <option value="">Semua Dokter</option>
+          </select>
+          <select class="filter-select" id="antrianFilterStatus" onchange="renderAntrian()">
+            <option value="">Semua Status</option>
+            <option value="waiting">Menunggu</option>
+            <option value="serving">Dilayani</option>
+          </select>
+          <button class="btn-primary" onclick="openModal('antrian-add')">+ Tambah Antrian</button>
+          <button class="btn-primary" id="callNextBtn" onclick="callNextGlobal()" style="background:var(--teal-400);">
+            ▶ Panggil Berikutnya
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Daftar Antrian Aktif</div>
+              <div class="card-subtitle">Rabu, 17 Juni 2026 · Klinik Sehat Bersama</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--green-500);animation:pulse 1.5s infinite;"></div>
+              <span style="font-size:12px;font-weight:700;color:var(--teal-400);">Live</span>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="antrianTable">
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Pasien</th>
+                  <th>Dokter</th>
+                  <th>Jam Booking</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="antrianTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ BOOKING ══ -->
+      <div class="page-section" id="page-booking">
+        <div class="page-header">
+          <div>
+            <h1>Booking Masuk</h1>
+            <p>Konfirmasi dan kelola booking appointment pasien</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-search">
+            <span style="color:var(--gray-400)">🔍</span>
+            <input type="text" id="bookingSearch" placeholder="Cari booking..." oninput="renderBooking()">
+          </div>
+          <select class="filter-select" id="bookingFilterStatus" onchange="renderBooking()">
+            <option value="">Semua Status</option>
+            <option value="pending">Menunggu</option>
+            <option value="confirmed">Dikonfirmasi</option>
+            <option value="cancelled">Dibatal</option>
+          </select>
+          <button class="btn-primary" onclick="openModal('booking-add')">+ Tambah Manual</button>
+        </div>
+        <div class="card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pasien</th>
+                  <th>Dokter</th>
+                  <th>Tanggal & Jam</th>
+                  <th>Klinik</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bookingTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PASIEN ══ -->
+      <div class="page-section" id="page-pasien">
+        <div class="page-header">
+          <div>
+            <h1>Data Pasien</h1>
+            <p>Riwayat dan informasi semua pasien terdaftar</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-search">
+            <span style="color:var(--gray-400)">🔍</span>
+            <input type="text" id="pasienSearch" placeholder="Cari nama, username..." oninput="renderPasien()">
+          </div>
+          <select class="filter-select" id="pasienFilterStatus" onchange="renderPasien()">
+            <option value="">Semua Status</option>
+            <option value="active">Aktif</option>
+            <option value="inactive">Tidak Aktif</option>
+          </select>
+          <button class="btn-primary" onclick="openModal('pasien-add')">+ Tambah Pasien</button>
+        </div>
+        <div class="card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pasien</th>
+                  <th>Username</th>
+                  <th>Total Kunjungan</th>
+                  <th>Terakhir Kunjungan</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pasienTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ DOKTER ══ -->
+      <div class="page-section" id="page-dokter">
+        <div class="page-header">
+          <div>
+            <h1>Dokter & Jadwal</h1>
+            <p>Kelola dokter dan jadwal praktek</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-search">
+            <span style="color:var(--gray-400)">🔍</span>
+            <input type="text" id="dokterSearch" placeholder="Cari dokter atau spesialisasi..." oninput="renderDokter()">
+          </div>
+          <select class="filter-select" id="dokterFilterStatus" onchange="renderDokter()">
+            <option value="">Semua Status</option>
+            <option value="active">Aktif</option>
+            <option value="off">Off</option>
+          </select>
+          <button class="btn-primary" onclick="openModal('dokter-add')">+ Tambah Dokter</button>
+        </div>
+        <div class="card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Dokter</th>
+                  <th>Spesialisasi</th>
+                  <th>Klinik</th>
+                  <th>Jadwal</th>
+                  <th>Pasien Hari Ini</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dokterTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ KLINIK ══ -->
+      <div class="page-section" id="page-klinik">
+        <div class="page-header">
+          <div>
+            <h1>Kelola Klinik</h1>
+            <p>Manajemen klinik mitra MedQueue</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-search">
+            <span style="color:var(--gray-400)">🔍</span>
+            <input type="text" id="klinikSearch" placeholder="Cari klinik..." oninput="renderKlinik()">
+          </div>
+          <select class="filter-select" id="klinikFilterStatus" onchange="renderKlinik()">
+            <option value="">Semua Status</option>
+            <option value="open">Buka</option>
+            <option value="busy">Ramai</option>
+            <option value="closed">Tutup</option>
+          </select>
+          <button class="btn-primary" onclick="openModal('klinik-add')">+ Tambah Klinik</button>
+        </div>
+        <div class="klinik-admin-grid" id="klinikAdminGrid"></div>
+      </div>
+
+      <!-- ══ LAPORAN ══ -->
+      <div class="page-section" id="page-laporan">
+        <div class="page-header">
+          <div>
+            <h1>Laporan & Statistik</h1>
+            <p>Analisis performa sistem antrian MedQueue</p>
+          </div>
+          <button class="btn-primary" onclick="exportLaporan()">⬇ Export CSV</button>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom:20px;">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-label">Total Pasien Bulan Ini</div>
+              <div class="stat-card-icon blue">👥</div>
+            </div>
+            <div class="stat-card-value">1,248</div>
+            <div class="stat-card-change up">↑ +12% dari bulan lalu</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-label">Avg. Waktu Tunggu</div>
+              <div class="stat-card-icon green">⏱️</div>
+            </div>
+            <div class="stat-card-value">16<span style="font-size:16px;color:var(--gray-400)">m</span></div>
+            <div class="stat-card-change up">↓ -4m dari bulan lalu</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-label">Tingkat Pembatalan</div>
+              <div class="stat-card-icon amber">❌</div>
+            </div>
+            <div class="stat-card-value">6.2<span style="font-size:16px;color:var(--gray-400)">%</span></div>
+            <div class="stat-card-change up" style="color:var(--teal-400)">↓ turun dari 8.1%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-label">Kepuasan Pasien</div>
+              <div class="stat-card-icon green">⭐</div>
+            </div>
+            <div class="stat-card-value">4.7</div>
+            <div class="stat-card-change up">↑ dari rata-rata 4.5</div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📊 Distribusi Kunjungan per Dokter</div>
+            </div>
+            <div class="card-body" id="distribusiDokterList">
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🏥 Performa Klinik</div>
+            </div>
+            <div class="card-body" id="performaKlinikList">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📅 Tren Bulanan (6 Bulan Terakhir)</div>
+          </div>
+          <div class="card-body">
+            <div class="bar-chart" id="barChartMonthly" style="height:120px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PENGATURAN ══ -->
+      <div class="page-section" id="page-pengaturan">
+        <div class="page-header">
+          <div>
+            <h1>Pengaturan Sistem</h1>
+            <p>Konfigurasi umum platform MedQueue</p>
+          </div>
+        </div>
+
+        <div style="max-width:640px;">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><div class="card-title">🏥 Pengaturan Klinik Default</div></div>
+            <div class="card-body">
+              <div class="settings-group">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-label">Kapasitas Antrian Harian</div>
+                    <div class="setting-desc">Maksimum antrian yang bisa diterima per hari</div>
+                  </div>
+                  <input type="number" class="setting-input" id="setKapasitas" value="60">
+                </div>
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-label">Durasi per Konsultasi</div>
+                    <div class="setting-desc">Estimasi waktu per pasien (menit)</div>
+                  </div>
+                  <input type="number" class="setting-input" id="setDurasi" value="10">
+                </div>
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-label">Buka Booking H-</div>
+                    <div class="setting-desc">Berapa hari sebelumnya pasien bisa booking</div>
+                  </div>
+                  <input type="number" class="setting-input" id="setHmin" value="7">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><div class="card-title">🔔 Notifikasi</div></div>
+            <div class="card-body">
+              <div class="settings-group">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-label">Notifikasi Giliran Tiba</div>
+                    <div class="setting-desc">Kirim notif saat nomor antrian pasien dipanggil</div>
+                  </div>
+                  <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-label">Notifikasi 1 Antrian Sebelum</div>
+                    <div class="setting-desc">Peringatan dini sebelum giliran pasien</div>
+                  </div>
+                  <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-label">Pengingat Booking (H-1)</div>
+                    <div class="setting-desc">Kirim reminder sehari sebelum jadwal</div>
+                  </div>
+                  <button class="toggle" onclick="this.classList.toggle('on')"></button>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <div class="setting-label">Notifikasi ke Admin (pembatalan)</div>
+                    <div class="setting-desc">Alert admin jika ada pembatalan mendadak</div>
+                  </div>
+                  <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><div class="card-title">🔒 Akun Admin</div></div>
+            <div class="card-body">
+              <div class="form-field">
+                <label>Nama Tampilan Admin</label>
+                <input type="text" value="Administrator" id="pengaturanAdminName">
+              </div>
+              <div class="form-field">
+                <label>Username</label>
+                <input type="text" value="admin" id="pengaturanUsername">
+              </div>
+              <div class="form-field">
+                <label>Password Baru</label>
+                <input type="password" placeholder="Kosongkan jika tidak ingin mengubah" id="pengaturanPassword">
+              </div>
+              <button class="btn-primary" onclick="saveSettings()" style="margin-top:4px;">
+                Simpan Perubahan
+              </button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px; border-color:#FCA5A5;">
+            <div class="card-header"><div class="card-title" style="color:var(--red-500);">⚠️ Reset Data</div></div>
+            <div class="card-body">
+              <p style="font-size:13px;color:var(--gray-400);margin-bottom:14px;">Mengembalikan semua data antrian, booking, pasien, dokter, dan klinik ke kondisi awal demo. Tindakan ini tidak dapat dibatalkan.</p>
+              <button class="btn-danger" onclick="confirmResetData()">Reset Semua Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main -->
+</div><!-- /adminShell -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalIfBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Modal</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter">
+      <button class="btn-secondary" onclick="closeModal()">Batal</button>
+      <button class="btn-primary" id="modalSaveBtn" onclick="saveModal()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">Konfirmasi</div>
+    <div class="confirm-msg" id="confirmMsg">Apakah anda yakin?</div>
+    <div class="confirm-actions">
+      <button class="btn-secondary" onclick="closeConfirm()">Batal</button>
+      <button class="btn-danger" id="confirmActionBtn">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="admin-toast" id="adminToast">
+  <div class="admin-toast-icon" id="toastIcon">✅</div>
+  <div class="admin-toast-text" id="toastText">Berhasil</div>
+  <div class="admin-toast-bar"></div>
+</div>
+
+
+<script src="admin.js"></script>
+</body>
+</html>
